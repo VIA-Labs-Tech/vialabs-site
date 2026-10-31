@@ -179,12 +179,12 @@ export function OnboardingModal({ isOpen, onClose }: OnboardingModalProps) {
                                         <div className="pt-4 w-full max-w-sm">
                                             <p className="text-sm text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-wider font-semibold">Want to talk sooner?</p>
                                             <a
-                                                href="https://calendly.com/via_labs"
+                                                href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3DqIiz42pLcbLc3KWPQzuSn37-cu15KtJozZJlUZ2mfHR5aQvTJMF6_jTR4LROp0fTgkR1_kpS"
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="block w-full py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition-all hover:scale-[1.02] shadow-xl hover:shadow-2xl"
                                             >
-                                                Book a Call on Calendly
+                                                Book a Discovery Call
                                             </a>
                                         </div>
 
