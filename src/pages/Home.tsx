@@ -72,7 +72,7 @@ function Hero() {
                         <a href={HELLO_WORLD} target="_blank" rel="noopener noreferrer" className="btn-primary">
                             Start building <ArrowRight size={17} aria-hidden="true" />
                         </a>
-                        <button onClick={openOnboarding} className="btn-secondary">Talk to our team</button>
+                        <button onClick={openOnboarding} className="btn-secondary">Contact us</button>
                     </div>
                 </div>
 

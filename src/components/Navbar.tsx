@@ -159,7 +159,7 @@ export function Navbar() {
                 <div className="hidden lg:flex items-center gap-3 ml-auto">
                     <ThemeToggle />
                     <button onClick={openOnboarding} className="btn-primary h-10 px-5 text-sm">
-                        Talk to our team
+                        Contact us
                     </button>
                 </div>
 
@@ -205,7 +205,7 @@ export function Navbar() {
                             </a>
                         </div>
                         <button onClick={() => { setIsOpen(false); openOnboarding(); }} className="btn-primary w-full">
-                            Talk to our team
+                            Contact us
                         </button>
                     </div>
                 </div>

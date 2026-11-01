@@ -175,7 +175,7 @@ export function CtaBand({ title = "Tell us what you're building", text = 'Our te
                     <p className="mt-5 text-lg text-slate-300">{text}</p>
                     <div className="mt-9 flex flex-col sm:flex-row gap-3">
                         <button onClick={openOnboarding} className="btn bg-white text-ink-900 hover:bg-slate-100">
-                            Talk to our team
+                            Contact us
                         </button>
                         <a href={HELLO_WORLD} target="_blank" rel="noopener noreferrer" className="btn border border-white/20 text-white hover:border-white/40 hover:bg-white/[0.05]">
                             Start building <ArrowRight size={17} aria-hidden="true" />
