@@ -33,7 +33,7 @@ export const pages: PageMeta[] = [
         path: '/about',
         file: 'about.html',
         title: 'About VIA Labs | Cross-Chain Messaging Protocol',
-        description: 'VIA Labs is a cross-chain messaging protocol for EVM and non-EVM blockchains. Learn what we do, who uses VIA, and the team behind it.',
+        description: 'VIA Labs is a cross-chain messaging protocol for EVM and non-EVM blockchains. Learn what we do, who builds with VIA, and how to work with us.',
     },
 ];
 
