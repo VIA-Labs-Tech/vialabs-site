@@ -9,7 +9,7 @@ VIA Labs is a cross-chain messaging protocol. A smart contract on one chain send
 - https://vialabs.tech/ — Homepage
 - https://vialabs.tech/overview — How VIA works: the path of a message, security, fees, and delivery time
 - https://vialabs.tech/use-cases — Use cases: liquidity transfers, data feeds, AI agents, tokens, DeFi, and more
-- https://vialabs.tech/about — About VIA Labs: services, team, key facts, and FAQ
+- https://vialabs.tech/about — About VIA Labs: services, key facts, and FAQ
 
 ## Documentation
 
