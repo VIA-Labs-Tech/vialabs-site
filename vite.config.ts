@@ -83,7 +83,10 @@ function prerender(): Plugin {
                 const url = page.noindex ? '/__not-found__' : page.path
                 const body: string = server.render(url)
                 if (!body || body.length < 200) throw new Error(`prerender: ${page.path} rendered almost nothing`)
-                const html = withMeta(template, page, server.SITE_URL).replace(shell, () => `<div id="root">${body}</div>`)
+                let html = withMeta(template, page, server.SITE_URL)
+                // Google reads the site name from WebSite structured data on the homepage only.
+                if (page.path === '/') html = swapOnce(html, /<\/head>/g, `<script type="application/ld+json">${JSON.stringify(server.websiteJsonLd)}</script>\n  </head>`)
+                html = html.replace(shell, () => `<div id="root">${body}</div>`)
                 fs.writeFileSync(path.join(outDir, page.file), html)
             }
             fs.rmSync(ssrDir, { recursive: true, force: true })

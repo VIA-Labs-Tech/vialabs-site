@@ -49,3 +49,14 @@ export function metaFor(pathname: string): PageMeta {
     const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
     return pages.find((p) => p.path === clean) ?? notFoundMeta;
 }
+
+// The site name Google shows above results comes from this WebSite block on the homepage.
+// The build adds it to index.html only. alternateName lists the backup names in order; a domain must be all lowercase.
+export const websiteJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'VIA Labs',
+    alternateName: ['VIA Labs LLC', 'vialabs.tech'],
+    url: `${SITE_URL}/`,
+    publisher: { '@id': `${SITE_URL}/#organization` },
+};
