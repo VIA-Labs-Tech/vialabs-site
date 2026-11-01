@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { chainLogo } from '../../../chains';
 import { BLOCKS, FROM, LAYERS, NAV, ProgressRail, STEP_VH, STEPS, ScrollCue, StackedSteps, StepText, TO, clamp01, ease, easeOutBack, lerp, span, useTrackProgress } from './shared';
 
@@ -676,6 +677,9 @@ export function FlyJourney() {
                 <p className="mt-5 max-w-2xl text-lg text-slate-300 md:text-xl">
                     Scroll to follow one message from {FROM.name} to {TO.name}, one step at a time.
                 </p>
+                <Link to="/overview" className="mt-8 inline-flex items-center gap-1.5 font-semibold text-white transition-colors hover:text-via-teal">
+                    See how VIA works <ArrowRight size={16} aria-hidden="true" />
+                </Link>
             </div>
             <div className="hidden lg:block lg:motion-reduce:hidden">
                 <PinnedFly />

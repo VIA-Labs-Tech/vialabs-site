@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, Code2, Coins, Database, DollarSign, KeyRound, Layers, MessagesSquare, Network, Receipt, Search, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Aurora, CtaBand, FaqList, KeyFacts, PageHero, Section, SectionHeading, spotlight } from '../components/ui';
@@ -145,6 +146,9 @@ export function About() {
                             </div>
                         ))}
                     </div>
+                    <Link to="/overview" className="link-arrow mt-8" data-reveal>
+                        How VIA works, step by step <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
                 </div>
             </section>
 
@@ -152,6 +156,9 @@ export function About() {
                 <div className="grid gap-12 lg:grid-cols-12">
                     <div className="lg:col-span-5" data-reveal>
                         <h2 className="h-section">Who builds with VIA</h2>
+                        <Link to="/use-cases" className="link-arrow mt-6">
+                            See example use cases <ArrowRight size={16} aria-hidden="true" />
+                        </Link>
                     </div>
                     <ul className="border-t hairline lg:col-span-7" data-reveal>
                         {users.map((u) => (
