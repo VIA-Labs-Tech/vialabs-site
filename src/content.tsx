@@ -6,7 +6,7 @@ const A = ({ href, children }: { href: string; children: string }) => (
     <a href={href} target="_blank" rel="noopener noreferrer" className="link-inline">{children}</a>
 );
 
-// Measured on VIA Scan: USDM confirmation settings and median delivery times, August 4 to September 7, 2026.
+// Measured on VIA Scan: USDM confirmation settings and median delivery times, July 30 to October 29, 2026.
 export function DeliveryTime() {
     return (
         <>
@@ -29,7 +29,7 @@ export function DeliveryTime() {
                 confirmations. Each new value replaces the last one. If one value matters, you can check it on <A href={SCAN}>VIA Scan</A> before
                 you act on it.
             </p>
-            <p>On mainnet, messages that wait zero or one confirmation typically arrive in under two minutes.</p>
+            <p>On mainnet, messages that wait zero or one confirmation typically arrive in about two minutes.</p>
         </>
     );
 }
