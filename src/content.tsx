@@ -1,6 +1,6 @@
 // Shared copy: answers that appear on more than one page stay identical everywhere.
 import type { FaqItem } from './components/ui';
-import { AUDITS, HELLO_WORLD, SCAN, SUPPORTED_NETWORKS, EMAIL } from './links';
+import { AUDITS, DOCS_CARDANO, DOCS_MIDNIGHT, DOCS_STELLAR, HELLO_WORLD, SCAN, SUPPORTED_NETWORKS, EMAIL } from './links';
 
 const A = ({ href, children }: { href: string; children: string }) => (
     <a href={href} target="_blank" rel="noopener noreferrer" className="link-inline">{children}</a>
@@ -52,8 +52,10 @@ export const faq: Record<string, FaqItem> = {
         q: 'Which blockchains does VIA support?',
         a: (
             <p>
-                VIA runs on EVM chains, including Ethereum, Arbitrum, Avalanche, Base, BSC, Optimism, and Polygon. It also runs on Cardano,
-                Midnight, and Stellar. See <A href={SUPPORTED_NETWORKS}>Supported networks</A> for every gateway address and chain ID.
+                VIA runs on EVM chains, including Ethereum, Arbitrum, Avalanche, Base, BSC, Optimism, and Polygon. It also runs on{' '}
+                <A href={DOCS_CARDANO}>Cardano</A>, <A href={DOCS_MIDNIGHT}>Midnight</A>, and{' '}
+                <A href={DOCS_STELLAR}>Stellar</A>. See <A href={SUPPORTED_NETWORKS}>Supported networks</A> for every gateway
+                address and chain ID.
             </p>
         ),
     },
@@ -61,8 +63,10 @@ export const faq: Record<string, FaqItem> = {
         q: 'How does VIA keep messages secure?',
         a: (
             <p>
-                Signers run by VIA Labs check every message on its source chain, then sign it. You can also require signatures from the
-                chain's own signers and from your team's signers. Every active layer must sign, or the message is rejected.
+                Signers run by VIA Labs confirm that each message was really sent, then sign it. The gateway on the destination chain verifies
+                the signatures before it delivers anything. You can also require signatures from the chain's own signers and from your team's
+                signers. If an active layer hasn't signed, the message is rejected. Midnight can't check signatures on-chain yet, so there
+                only approved relayers can deliver.
             </p>
         ),
     },
@@ -79,7 +83,7 @@ export const faq: Record<string, FaqItem> = {
         q: 'How much does it cost to send a message?',
         a: (
             <p>
-                The sender pays one delivery fee on the source chain, in its native token. It covers delivery on the destination chain, except
+                Delivery is paid for on the source chain, usually in its native token. That covers delivery on the destination chain, except
                 on Ethereum, where your contract holds wrapped ETH for gas.
             </p>
         ),

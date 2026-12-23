@@ -1,18 +1,17 @@
 import { Link } from 'react-router-dom';
-import type { ComponentType } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { MeshHero } from '../components/MeshHero';
 import { CodeWindow } from '../components/CodeWindow';
-import { AppsVisual, AssetsVisual, DataVisual, MessagesVisual, RoutingVisual } from '../components/home/BuildVisuals';
+import { BuildCards } from '../components/home/BuildCards';
 import { EcosystemRow } from '../components/home/EcosystemRow';
 import type { Ecosystem } from '../components/home/EcosystemRow';
 import { LiveOnMarquee } from '../components/home/LiveOnMarquee';
 import { NetworkGlobe } from '../components/home/NetworkGlobe';
 import { MessageJourney } from '../components/home/MessageJourney';
-import { CtaBand, ExternalLink, Section, SectionHeading } from '../components/ui';
+import { ArrowLink, CtaBand, ExternalLink, Section, SectionHeading } from '../components/ui';
 import { useReveal } from '../hooks/useReveal';
 import { useOpenOnboarding } from '../onboarding';
-import { AUDITS, HELLO_WORLD, SUPPORTED_NETWORKS } from '../links';
+import { AUDITS, DOCS_CARDANO, DOCS_MIDNIGHT, DOCS_STELLAR, HELLO_WORLD, SUPPORTED_NETWORKS } from '../links';
 
 const stats = [
     { value: '150+', label: 'chains connected' },
@@ -35,19 +34,11 @@ const liveOn: [string, string][] = [
     ['stellar', 'Stellar'],
 ];
 
-const capabilities: { title: string; text: string; Visual: ComponentType; wide?: boolean }[] = [
-    { title: 'Native cross-chain assets', text: 'Tokens and NFTs that move between chains and keep one total supply.', Visual: AssetsVisual, wide: true },
-    { title: 'Broadcast', text: 'Send one contract call to many chains in a single action.', Visual: RoutingVisual },
-    { title: 'Universal message passing', text: 'Send any data or contract call between supported chains.', Visual: MessagesVisual },
-    { title: 'Web2 to Web3 data', text: 'Deliver off-chain data, plain or encrypted, directly into smart contracts.', Visual: DataVisual },
-    { title: 'Unified dApps', text: 'Extend your app to other chains and virtual machines, so users reach it from the chain they already use.', Visual: AppsVisual },
-];
-
 const ecosystems: Ecosystem[] = [
-    { name: 'EVM chains', lang: 'Solidity', marks: [['42161', 'Arbitrum'], ['43114', 'Avalanche'], ['8453', 'Base'], ['10', 'Optimism'], ['137', 'Polygon']] },
-    { name: 'Cardano', lang: 'Aiken', marks: [['cardano', 'Cardano']] },
-    { name: 'Midnight', lang: 'Compact', marks: [['midnight', 'Midnight']] },
-    { name: 'Stellar', lang: 'Rust', marks: [['stellar', 'Stellar']] },
+    { name: 'EVM chains', lang: 'Solidity', marks: [['42161', 'Arbitrum'], ['43114', 'Avalanche'], ['8453', 'Base'], ['10', 'Optimism'], ['137', 'Polygon']], link: ['How VIA works', '/overview'] },
+    { name: 'Cardano', lang: 'Aiken', marks: [['cardano', 'Cardano']], link: ['Build on Cardano', DOCS_CARDANO] },
+    { name: 'Midnight', lang: 'Compact', marks: [['midnight', 'Midnight']], link: ['Build on Midnight', DOCS_MIDNIGHT] },
+    { name: 'Stellar', lang: 'Rust', marks: [['stellar', 'Stellar']], link: ['Build on Stellar', DOCS_STELLAR] },
 ];
 
 function Hero() {
@@ -66,7 +57,7 @@ function Hero() {
                     </h1>
                     <p className="mt-7 text-lg md:text-xl text-body max-w-xl animate-fade-up [animation-delay:120ms]">
                         VIA is a cross-chain messaging network for EVM and non-EVM chains. Your smart contracts send tokens, data, and
-                        instructions to each other. You choose who must sign each message.
+                        instructions to each other. You can choose who must sign each message.
                     </p>
                     <div className="mt-10 flex flex-col sm:flex-row gap-3 animate-fade-up [animation-delay:240ms]">
                         <a href={HELLO_WORLD} target="_blank" rel="noopener noreferrer" className="btn-primary">
@@ -114,30 +105,14 @@ export function Home() {
                         intro="The VIA network carries data between smart contracts on different chains. What gets built on top, whether bridges, DEXs, marketplaces, or oracle feeds, is up to the developer."
                     />
                 </div>
-                <div className="panel">
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-3">
-                        {capabilities.map(({ title, text, Visual, wide }, i) => (
-                            <div key={title} data-reveal style={{ transitionDelay: `${(i % 3) * 80}ms` }} className={wide ? 'sm:col-span-2' : ''}>
-                                <article className="card card-hover h-full overflow-hidden flex flex-col">
-                                    <div className="h-44 border-b hairline bg-slate-50/70 dark:bg-white/[0.015] [background-image:radial-gradient(rgba(15,23,42,0.07)_1px,transparent_1px)] dark:[background-image:radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:14px_14px]">
-                                        <Visual />
-                                    </div>
-                                    <div className="p-7">
-                                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
-                                        <p className="mt-2 text-body">{text}</p>
-                                    </div>
-                                </article>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <BuildCards />
             </Section>
 
             {/* How it works, as a journey that also covers definable security */}
             <MessageJourney />
 
             {/* The network */}
-            <section className="relative overflow-hidden border-y border-white/[0.06] bg-ink-900 text-white">
+            <section data-dark className="relative overflow-hidden border-y border-white/[0.06] bg-ink-900 text-white">
                 <div className="container-x grid items-center gap-12 py-20 md:py-28 lg:grid-cols-12">
                     <div className="lg:col-span-5" data-reveal>
                         <h2 className="text-3xl font-semibold tracking-tight md:text-[2.75rem] md:leading-[1.1]">One network. 150+ chains.</h2>
@@ -175,7 +150,7 @@ export function Home() {
             </Section>
 
             {/* Developers */}
-            <section className="bg-ink-900 text-white border-y border-white/[0.06]">
+            <section data-dark className="bg-ink-900 text-white border-y border-white/[0.06]">
                 <div className="container-x py-20 md:py-28 grid lg:grid-cols-2 gap-14 items-center">
                     <div data-reveal>
                         <h2 className="text-3xl md:text-[2.75rem] md:leading-[1.1] font-semibold tracking-tight">For developers</h2>
@@ -207,6 +182,7 @@ export function Home() {
                             <p className="mt-4 text-lg text-body">
                                 Anastasia Labs, Firepan, and Hashlock audited VIA's contracts on EVM chains, Cardano, Midnight, and Stellar. Every report is public.
                             </p>
+                            <ArrowLink to="/security" className="link-arrow mt-6">Security and audits</ArrowLink>
                         </div>
                         <div className="md:col-span-5 md:text-right">
                             <a href={AUDITS} target="_blank" rel="noopener noreferrer" className="btn-secondary">

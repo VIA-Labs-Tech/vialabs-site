@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, Code2, Coins, Database, DollarSign, KeyRound, Layers, MessagesSquare, Network, Receipt, Search, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Aurora, CtaBand, FaqList, KeyFacts, PageHero, Section, SectionHeading, spotlight } from '../components/ui';
 import { GravityField } from '../components/GravityField';
 import { useReveal } from '../hooks/useReveal';
 import { useOpenOnboarding } from '../onboarding';
 import { faq } from '../content';
-import { DISCORD, DOCS, EMAIL, GITHUB, HELLO_WORLD, SCAN, SUPPORTED_NETWORKS, TELEGRAM, X } from '../links';
+import { DISCORD, DOCS, DOCS_CARDANO, DOCS_MIDNIGHT, DOCS_STELLAR, EMAIL, GITHUB, HELLO_WORLD, SCAN, SUPPORTED_NETWORKS, TELEGRAM, X } from '../links';
 
 const services: { icon: LucideIcon; title: string; text: string }[] = [
     {
@@ -45,12 +46,12 @@ const differences: { icon: LucideIcon; title: string; text: string }[] = [
     {
         icon: Layers,
         title: 'EVM and non-EVM chains, one pattern',
-        text: 'VIA runs on EVM chains, Cardano, Midnight, and Stellar. Developers write in Solidity, Aiken, Compact, or Rust. Every message follows the same path: send, sign, and deliver.',
+        text: 'VIA runs on EVM chains, Cardano, Midnight, and Stellar. Developers write in Solidity, Aiken, Compact, or Rust. Every message follows the same path: send, sign, verify, and deliver.',
     },
     {
         icon: ShieldCheck,
-        title: 'You choose who signs',
-        text: "Signers run by VIA Labs sign every message. You can also require the chain's own signers and signers your team runs. Every active layer must sign, or the message is rejected.",
+        title: 'You can choose who signs',
+        text: "Signers run by VIA Labs sign every message. You can also require the chain's own signers and signers your team runs. The destination chain verifies the signatures and rejects the message if an active layer hasn't signed.",
     },
     {
         icon: KeyRound,
@@ -70,22 +71,26 @@ const differences: { icon: LucideIcon; title: string; text: string }[] = [
     {
         icon: Receipt,
         title: 'One fee, paid on the source chain',
-        text: 'The sender pays one delivery fee on the source chain, in its native token. On every destination except Ethereum, that fee also covers destination gas.',
+        text: 'Delivery is paid for on the source chain, usually in its native token. On every destination except Ethereum, that also covers destination gas.',
     },
-];
-
-const users = [
-    'Blockchain teams and foundations that want their chain connected to other ecosystems.',
-    "EVM chains that want USDC through Circle's Bridged USDC Standard.",
-    'DeFi, gaming, and governance teams whose apps span more than one chain.',
-    'Companies that need data from their own systems inside smart contracts.',
-    'Builders on Cardano, Midnight, and Stellar who want to reach other chains.',
-    'Stablecoin and token issuers that want one token on many chains. USDM from Moneta moves between Cardano and Midnight using VIA.',
 ];
 
 const ext = (href: string, label: string) => (
     <a href={href} target="_blank" rel="noopener noreferrer" className="link-inline">{label}</a>
 );
+
+const pageLink = (to: string, label: string) => (
+    <Link to={to} className="link-inline">{label}</Link>
+);
+
+const users: [key: string, text: ReactNode][] = [
+    ['chains', 'Blockchain teams and foundations that want their chain connected to other ecosystems.'],
+    ['usdc', "EVM chains that want USDC through Circle's Bridged USDC Standard."],
+    ['apps', 'DeFi, gaming, and governance teams whose apps span more than one chain.'],
+    ['data', 'Companies that need data from their own systems inside smart contracts.'],
+    ['non-evm', <>Builders on {ext(DOCS_CARDANO, 'Cardano')}, {ext(DOCS_MIDNIGHT, 'Midnight')}, and {ext(DOCS_STELLAR, 'Stellar')} who want to reach other chains.</>],
+    ['issuers', 'Stablecoin and token issuers that want one token on many chains. USDM from Moneta moves between Cardano and Midnight using VIA.'],
+];
 
 const iconChip = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 ring-1 ring-inset ring-cyan-600/10 dark:bg-via-teal/10 dark:text-via-teal dark:ring-via-teal/20';
 
@@ -146,9 +151,14 @@ export function About() {
                             </div>
                         ))}
                     </div>
-                    <Link to="/overview" className="link-arrow mt-8" data-reveal>
-                        How VIA works, step by step <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
+                    <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-8" data-reveal>
+                        <Link to="/overview" className="link-arrow">
+                            How VIA works, step by step <ArrowRight size={16} aria-hidden="true" />
+                        </Link>
+                        <Link to="/security" className="link-arrow">
+                            Security and audits <ArrowRight size={16} aria-hidden="true" />
+                        </Link>
+                    </div>
                 </div>
             </section>
 
@@ -161,10 +171,10 @@ export function About() {
                         </Link>
                     </div>
                     <ul className="border-t hairline lg:col-span-7" data-reveal>
-                        {users.map((u) => (
-                            <li key={u} className="flex gap-4 border-b hairline py-5 text-lg text-body">
+                        {users.map(([key, text]) => (
+                            <li key={key} className="flex gap-4 border-b hairline py-5 text-lg text-body">
                                 <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-via-teal" aria-hidden="true" />
-                                <span>{u}</span>
+                                <span>{text}</span>
                             </li>
                         ))}
                     </ul>
@@ -216,12 +226,12 @@ export function About() {
                             ['Website', 'vialabs.tech'],
                             ['Core offering', 'Messaging between smart contracts on different blockchains, EVM and non-EVM'],
                             ['Services', "Cross-chain messaging, cross-chain tokens, USDC launches with Circle's Bridged USDC Standard, off-chain data delivery, chain integrations, custom development"],
-                            ['Pricing', 'One delivery fee per message, paid on the source chain in its native token. Chain integrations are priced per chain.'],
-                            ['Supported chains', <>EVM chains, Cardano, Midnight, and Stellar. See {ext(SUPPORTED_NETWORKS, 'Supported networks')} for every gateway.</>],
+                            ['Pricing', 'One delivery fee per message, paid on the source chain, usually in its native token. Chain integrations are priced per chain.'],
+                            ['Supported chains', <>EVM chains, {ext(DOCS_CARDANO, 'Cardano')}, {ext(DOCS_MIDNIGHT, 'Midnight')}, and {ext(DOCS_STELLAR, 'Stellar')}. See {ext(SUPPORTED_NETWORKS, 'Supported networks')} for every gateway.</>],
                             ['Chains connected', '150+'],
                             ['Messages delivered', '20M+'],
                             ['Exploits', 'Zero'],
-                            ['Security audits', 'Anastasia Labs, Firepan, Hashlock'],
+                            ['Security audits', <>Anastasia Labs, Firepan, Hashlock. See {pageLink('/security', 'Security and audits')}.</>],
                             ['Developer languages', 'Solidity, Aiken, Compact, Rust'],
                             ['Explorer', <>{ext(SCAN, 'VIA Scan')}: scan.vialabs.tech</>],
                             ['Documentation', ext(DOCS, 'developer.vialabs.tech')],

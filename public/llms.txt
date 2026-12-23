@@ -2,7 +2,7 @@
 
 > Universal cross-chain infrastructure for blockchain interoperability.
 
-VIA Labs is a cross-chain messaging protocol. A smart contract on one chain sends a message to a smart contract on another chain. Signers run by VIA Labs check every message on its source chain, then sign it. Chains and projects can add their own signers. Every active layer must sign before a message is delivered.
+VIA Labs is a cross-chain messaging protocol. A smart contract on one chain sends a message to a smart contract on another chain. Signers run by VIA Labs confirm that each message was really sent, then sign it. The gateway on the destination chain verifies the signatures before it delivers the message. Chains and projects can add their own signers, and every active layer must sign. Midnight can't check signatures on-chain yet, so there only approved relayers can deliver.
 
 ## Key Pages
 
@@ -10,6 +10,20 @@ VIA Labs is a cross-chain messaging protocol. A smart contract on one chain send
 - https://vialabs.tech/overview — How VIA works: the path of a message, security, fees, and delivery time
 - https://vialabs.tech/use-cases — Use cases: liquidity transfers, data feeds, AI agents, tokens, DeFi, and more
 - https://vialabs.tech/about — About VIA Labs: services, key facts, and FAQ
+- https://vialabs.tech/security — Security and audits: the three signer layers and every audit with its date, scope, and report
+- https://vialabs.tech/anytoany — AnyToAny: an app VIA Labs is building on VIA to move assets into Cardano and back. Not live on mainnet.
+
+## Blog
+
+- https://vialabs.tech/blog — Articles, launches, and announcements
+- https://vialabs.tech/blog/anytoany-bridge-swap-route — How AnyToAny will bridge, swap, and route between Cardano and EVM chains
+- https://vialabs.tech/blog/cross-chain-messaging-vs-bridges — The difference between cross-chain messaging and a bridge
+- https://vialabs.tech/blog/cross-chain-confirmations — How to set how long a cross-chain message waits, and when it matters
+- https://vialabs.tech/blog/burn-and-mint-vs-lock-and-release — Burn and mint, lock and mint, or lock and release: how to choose
+- https://vialabs.tech/blog/usdm-cardano-to-midnight — How USDM moves between Cardano and Midnight
+- https://vialabs.tech/blog/cardano-and-midnight — What can be built between Cardano and Midnight today
+- https://vialabs.tech/blog/adding-your-chain-to-via — What it takes to connect a new blockchain to VIA
+- https://vialabs.tech/blog/does-via-labs-have-a-token — VIA Labs has no token
 
 ## Documentation
 
@@ -18,6 +32,10 @@ VIA Labs is a cross-chain messaging protocol. A smart contract on one chain send
 - https://developer.vialabs.tech/docs/general/supported-networks/ — Supported networks
 - https://developer.vialabs.tech/docs/general/audits/ — Security audits
 - https://developer.vialabs.tech/docs/general/faq/ — FAQ
+- https://developer.vialabs.tech/docs/examples/cardano/overview/ — Building on Cardano
+- https://developer.vialabs.tech/docs/examples/midnight/overview/ — Building on Midnight
+- https://developer.vialabs.tech/docs/examples/stellar/overview/ — Building on Stellar
+- https://developer.vialabs.tech/docs/viakit/overview — viakit, the front-end kit for apps built on VIA
 
 ## Explorer
 

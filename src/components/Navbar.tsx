@@ -17,8 +17,9 @@ const groups: { label: string; items: NavItem[] }[] = [
         label: 'Platform',
         items: [
             { name: 'How VIA works', href: '/overview' },
-            { name: 'Security', href: '/overview#security' },
+            { name: 'Security', href: '/security' },
             { name: 'Use cases', href: '/use-cases' },
+            { name: 'Blog', href: '/blog' },
         ],
     },
     {
@@ -134,14 +135,37 @@ function NavGroup({ group }: { group: (typeof groups)[number] }) {
     );
 }
 
+// True while a dark section (marked data-dark) is behind the menu bar, so the bar can turn dark with it
+function useOverDark(pathname: string) {
+    const [over, setOver] = useState(false);
+    useEffect(() => {
+        setOver(false);
+        const under = new Set<Element>();
+        const io = new IntersectionObserver(
+            (entries) => {
+                for (const e of entries) {
+                    if (e.isIntersecting) under.add(e.target);
+                    else under.delete(e.target);
+                }
+                setOver(under.size > 0);
+            },
+            { rootMargin: '-36px 0px -100% 0px' },
+        );
+        document.querySelectorAll('[data-dark]').forEach((el) => io.observe(el));
+        return () => io.disconnect();
+    }, [pathname]);
+    return over;
+}
+
 export function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
     const openOnboarding = useOpenOnboarding();
     const { pathname } = useLocation();
     useEffect(() => setIsOpen(false), [pathname]);
+    const overDark = useOverDark(pathname);
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-50 glass-nav">
+        <header className={`fixed top-0 left-0 right-0 z-50 glass-nav transition-colors duration-300 ${overDark ? 'dark' : ''}`}>
             <nav className="container-x h-16 lg:h-[72px] flex items-center justify-between" aria-label="Main">
                 <Link to="/" className="flex items-center shrink-0" aria-label="VIA Labs home">
                     <Logo className="h-6 lg:h-7" />

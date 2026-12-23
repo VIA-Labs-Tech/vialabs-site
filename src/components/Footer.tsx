@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { XIcon } from './icons/XIcon';
 import { DiscordIcon } from './icons/DiscordIcon';
 import { Logo } from './Logo';
-import { AUDITS, DISCORD, DOCS_FAQ, DOCS_HOME, EMAIL, GITHUB, SCAN, SUPPORTED_NETWORKS, TELEGRAM, X } from '../links';
+import { AUDITS, DISCORD, DOCS_CARDANO, DOCS_FAQ, DOCS_HOME, DOCS_MIDNIGHT, DOCS_STELLAR, EMAIL, GITHUB, SCAN, SUPPORTED_NETWORKS, TELEGRAM, X } from '../links';
 
 interface FooterLink {
     name: string;
@@ -16,8 +16,10 @@ const columns: { title: string; links: FooterLink[] }[] = [
         title: 'Platform',
         links: [
             { name: 'How VIA works', href: '/overview', internal: true },
-            { name: 'Security', href: '/overview#security', internal: true },
+            { name: 'Security', href: '/security', internal: true },
             { name: 'Use cases', href: '/use-cases', internal: true },
+            { name: 'AnyToAny', href: '/anytoany', internal: true },
+            { name: 'Blog', href: '/blog', internal: true },
             { name: 'About', href: '/about', internal: true },
             { name: 'VIA Scan', href: SCAN },
         ],
@@ -27,6 +29,9 @@ const columns: { title: string; links: FooterLink[] }[] = [
         links: [
             { name: 'Documentation', href: DOCS_HOME },
             { name: 'Supported networks', href: SUPPORTED_NETWORKS },
+            { name: 'Build on Cardano', href: DOCS_CARDANO },
+            { name: 'Build on Midnight', href: DOCS_MIDNIGHT },
+            { name: 'Build on Stellar', href: DOCS_STELLAR },
             { name: 'Audits', href: AUDITS },
             { name: 'FAQ', href: DOCS_FAQ },
             { name: 'GitHub', href: GITHUB },
@@ -55,7 +60,7 @@ export function Footer() {
     return (
         <footer className="border-t hairline bg-white dark:bg-ink-900">
             <div className="container-x py-14 md:py-20 grid grid-cols-1 md:grid-cols-12 gap-12">
-                <div className="md:col-span-5 space-y-5">
+                <div className="md:col-span-4 space-y-5">
                     <Logo className="h-7" />
                     <p className="text-body max-w-sm">
                         VIA Labs is a cross-chain messaging protocol that connects EVM and non-EVM blockchains natively.
@@ -77,7 +82,7 @@ export function Footer() {
                     </div>
                 </div>
 
-                <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+                <div className="md:col-span-8 grid grid-cols-2 md:grid-cols-3 gap-8">
                     {columns.map((col) => (
                         <div key={col.title}>
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">{col.title}</h2>

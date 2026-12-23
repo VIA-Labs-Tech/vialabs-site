@@ -28,7 +28,8 @@
   .glass-nav {
     @apply bg-paper/75 backdrop-blur-xl border-b border-slate-200/70;
   }
-  .dark .glass-nav {
+  .dark .glass-nav,
+  .dark.glass-nav {
     @apply bg-ink/75 border-white/[0.07];
   }
 
@@ -83,6 +84,25 @@
     @apply font-medium text-slate-900 dark:text-white underline decoration-slate-300 dark:decoration-slate-600 underline-offset-4 hover:decoration-via-teal transition-colors;
   }
 }
+
+/* The body of a blog post, written in Markdown */
+.post { @apply text-lg text-body; }
+.post > * + * { @apply mt-5; }
+.post h2 { @apply mt-14 text-2xl md:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white; }
+.post h3 { @apply mt-10 text-xl font-semibold text-slate-900 dark:text-white; }
+.post strong { @apply font-semibold text-slate-900 dark:text-white; }
+.post a { @apply font-medium text-slate-900 dark:text-white underline decoration-slate-300 dark:decoration-slate-600 underline-offset-4 hover:decoration-via-teal transition-colors; }
+.post ul { @apply list-disc pl-6 space-y-3; }
+.post ol { @apply list-decimal pl-6 space-y-2; }
+.post img { @apply w-full rounded-2xl border border-slate-200 dark:border-white/10; }
+.post blockquote { @apply border-l-2 border-via-teal pl-5; }
+.post code { @apply rounded bg-slate-200/60 px-1.5 py-0.5 text-[0.9em] text-slate-900 dark:bg-white/10 dark:text-white; }
+.post pre { @apply overflow-x-auto rounded-2xl bg-ink-900 p-5 text-sm text-slate-100 dark:border dark:border-white/10; }
+.post pre code { @apply bg-transparent p-0 text-inherit; }
+.post-table { @apply my-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-ink-800; }
+.post-table table { @apply w-full min-w-[40rem] text-left text-base; }
+.post-table th { @apply border-b border-slate-200 px-5 py-4 font-semibold text-slate-900 dark:border-white/10 dark:text-white; }
+.post-table td { @apply border-t border-slate-200 px-5 py-4 align-top dark:border-white/10; }
 
 /* Scroll reveal (see useReveal): only elements still below the fold are hidden */
 .reveal-pending {
@@ -329,3 +349,10 @@ details.faq[open] .faq-answer {
     animation: none;
   }
 }
+
+/* Configurable security: a ring that spreads while a layer signs, and a badge that pops in */
+@keyframes sec-wave { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.42); opacity: 0; } }
+.sec-wave { animation: sec-wave 0.72s ease-out infinite; }
+@keyframes sec-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.sec-pop { animation: sec-pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@media (prefers-reduced-motion: reduce) { .sec-wave, .sec-pop { animation: none; } }

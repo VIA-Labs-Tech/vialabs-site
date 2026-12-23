@@ -1,9 +1,9 @@
 import GeneralizedMessagingSection from '../components/platform/GeneralizedMessagingSection';
 import SecuritySection from '../components/platform/SecuritySection';
-import { CtaBand, ExternalLink, PageHero, Section, SectionHeading, TimelineSteps, spotlight } from '../components/ui';
+import { ArrowLink, CtaBand, ExternalLink, InlineLink, PageHero, Section, SectionHeading, TimelineSteps, spotlight } from '../components/ui';
 import { DeliveryTime } from '../content';
 import { useReveal } from '../hooks/useReveal';
-import { AUDITS, FEES, SUPPORTED_NETWORKS } from '../links';
+import { AUDITS, DOCS_CARDANO, DOCS_MIDNIGHT, DOCS_STELLAR, FEES, SUPPORTED_NETWORKS } from '../links';
 
 const problems = [
     'Users switch networks, wallets, and apps to move between chains.',
@@ -12,8 +12,8 @@ const problems = [
 ];
 
 const answers = [
-    'One pattern for every chain. Your contracts talk to each other directly, on EVM and non-EVM chains.',
-    'Users stay on the chain they already use. Your contracts do the cross-chain work.',
+    'One pattern for every chain, EVM and non-EVM. Your contracts send messages to each other through VIA.',
+    'Users start on the chain they already use. Your contracts carry the message to other chains.',
     'When VIA adds an EVM chain, you can deploy the same contract there and connect it.',
 ];
 
@@ -60,50 +60,57 @@ export function HowItWorks() {
                     <div className="lg:col-span-4">
                         <div className="lg:sticky lg:top-28" data-reveal>
                             <h2 className="h-section">The path of a message</h2>
-                            <p className="mt-5 text-lg text-body">Five steps, from your contract on one chain to your contract on another.</p>
+                            <p className="mt-5 text-lg text-body">Six steps, from your contract on one chain to your contract on another.</p>
                         </div>
                     </div>
                     <div className="lg:col-span-8">
                         <TimelineSteps
                             items={[
-                                'Your contract calls messageSend on the VIA gateway. The gateway records the message on the source chain.',
-                                'Signers see the message. They wait for the number of confirmations your message asks for.',
-                                'Each signer checks the source transaction again, then signs the message.',
+                                'Your contract calls messageSend, which passes the message to the VIA gateway. The gateway records it on the source chain.',
+                                "VIA's node software sees the message. It waits for the number of confirmations your message asks for.",
+                                "Each signer looks up the source transaction again to confirm it's still there and matches, then signs the message.",
                                 'A relayer delivers the message and its signatures to the gateway on the destination chain.',
-                                'The destination gateway checks that every active layer signed. Then it calls messageProcess on your contract.',
+                                'The gateway on the destination chain verifies the signatures. If a required one is missing, it rejects the message.',
+                                'The gateway calls messageProcess on your contract, and your contract acts on the message.',
                             ]}
                         />
                         <p className="mt-10 text-body">Relayers can't change a message. The gateway rejects any message without the required signatures.</p>
-                        <p className="mt-3 text-sm text-muted">Midnight can't check signatures on-chain yet. On Midnight, only approved relayers can deliver messages.</p>
+                        <p className="mt-3 text-sm text-muted">
+                            Midnight can't check signatures on-chain yet. On Midnight, only approved relayers can deliver messages.{' '}
+                            <InlineLink href={DOCS_MIDNIGHT}>How delivery works on Midnight</InlineLink>
+                        </p>
                     </div>
                 </div>
             </Section>
 
             <section id="security" className="scroll-mt-24">
                 <SecuritySection />
-                <div className="container-x -mt-6 pb-20 md:pb-28 grid md:grid-cols-2 gap-4" onPointerMove={spotlight}>
-                    <div className="card card-hover spotlight p-7" data-reveal>
-                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white">The VIA Layer</h3>
-                        <p className="mt-2 text-body">At least two of three VIA signers must sign each message.</p>
+                <div className="container-x -mt-6 pb-20 md:pb-28">
+                    <div className="grid md:grid-cols-2 gap-4" onPointerMove={spotlight}>
+                        <div className="card card-hover spotlight p-7" data-reveal>
+                            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">The VIA Layer</h3>
+                            <p className="mt-2 text-body">At least two of three VIA signers must sign each message.</p>
+                        </div>
+                        <div className="card card-hover spotlight p-7" data-reveal style={{ transitionDelay: '80ms' }}>
+                            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Two more checks</h3>
+                            <p className="mt-2 text-body">
+                                Each message can be delivered only once. Your contract accepts messages only from the gateway and only from the contracts you configure.
+                            </p>
+                        </div>
                     </div>
-                    <div className="card card-hover spotlight p-7" data-reveal style={{ transitionDelay: '80ms' }}>
-                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Two more checks</h3>
-                        <p className="mt-2 text-body">
-                            Each message can be delivered only once. Your contract accepts messages only from the gateway and only from the contracts you configure.
-                        </p>
-                    </div>
+                    <ArrowLink to="/security" className="link-arrow mt-8">Security and audits</ArrowLink>
                 </div>
             </section>
 
             <Section tone="white">
                 <div className="grid lg:grid-cols-12 gap-12">
                     <div className="lg:col-span-5">
-                        <h2 className="h-section">Run your own signers and relayers</h2>
+                        <h2 className="h-section">Run your own signers</h2>
                     </div>
                     <div className="lg:col-span-7 text-lg text-body">
                         <p>
                             By default, VIA Labs runs the signers and relayers for your project. Teams that want more control can run their own
-                            signers in the Project Layer. Enterprise teams can also run their own relayers.
+                            signers in the Project Layer. If you also need your own relayers, talk to us.
                         </p>
                     </div>
                 </div>
@@ -119,8 +126,8 @@ export function HowItWorks() {
                         <h2 className="h-section">Fees</h2>
                         <div className="mt-5 text-lg text-body space-y-4">
                             <p>
-                                The sender pays one delivery fee on the source chain, in its native token. On every destination except Ethereum,
-                                that fee also covers destination gas. On Ethereum, your receiving contract holds wrapped ETH (WETH) to pay for delivery.
+                                Delivery is paid for on the source chain, usually in its native token. On every destination except Ethereum,
+                                that also covers destination gas. On Ethereum, your receiving contract holds wrapped ETH (WETH) to pay for delivery.
                             </p>
                         </div>
                         <ExternalLink href={FEES} className="link-arrow mt-8">Fees and gas</ExternalLink>
@@ -141,13 +148,19 @@ export function HowItWorks() {
                 <div className="grid md:grid-cols-2 gap-4" onPointerMove={spotlight}>
                     <div className="card card-hover spotlight p-8 flex flex-col" data-reveal>
                         <h3 className="text-xl font-semibold text-slate-900 dark:text-white">Supported chains</h3>
-                        <p className="mt-3 text-body flex-1">VIA runs on EVM chains, Cardano, Midnight, and Stellar.</p>
+                        <p className="mt-3 text-body flex-1">
+                            VIA runs on EVM chains, <InlineLink href={DOCS_CARDANO}>Cardano</InlineLink>,{' '}
+                            <InlineLink href={DOCS_MIDNIGHT}>Midnight</InlineLink>, and <InlineLink href={DOCS_STELLAR}>Stellar</InlineLink>.
+                        </p>
                         <ExternalLink href={SUPPORTED_NETWORKS} className="link-arrow mt-6">See supported networks</ExternalLink>
                     </div>
                     <div className="card card-hover spotlight p-8 flex flex-col" data-reveal style={{ transitionDelay: '80ms' }}>
                         <h3 className="text-xl font-semibold text-slate-900 dark:text-white">Audits</h3>
                         <p className="mt-3 text-body flex-1">Anastasia Labs, Firepan, and Hashlock audited VIA's contracts. Every report is public.</p>
-                        <ExternalLink href={AUDITS} className="link-arrow mt-6">Read the audits</ExternalLink>
+                        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-8">
+                            <ExternalLink href={AUDITS}>Read the audits</ExternalLink>
+                            <ArrowLink to="/security">Security and audits</ArrowLink>
+                        </div>
                     </div>
                 </div>
             </Section>

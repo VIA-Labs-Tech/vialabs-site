@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { ArrowRight, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { MeshHero } from './MeshHero';
 import { useOpenOnboarding } from '../onboarding';
 import { chainLogo } from '../chains';
@@ -164,6 +165,21 @@ export function PageHero({ title, children }: { title: ReactNode; children?: Rea
     );
 }
 
+// The date the dated pages were last checked against their sources.
+export const LAST_UPDATED = 'December 21, 2026';
+
+// Who wrote a page and when it was last updated, in visible text under the page's opening words.
+export function Byline({ date = `Last updated ${LAST_UPDATED}` }: { date?: string }) {
+    return <p className="text-sm text-muted">{`VIA Labs · ${date}`}</p>;
+}
+
+// A link inside a sentence that opens another site.
+export function InlineLink({ href, children }: { href: string; children: ReactNode }) {
+    return (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="link-inline">{children}</a>
+    );
+}
+
 export function CtaBand({ title = "Tell us what you're building", text = 'Our team helps you pick your chains and a pattern, then go live.' }: { title?: string; text?: string }) {
     const openOnboarding = useOpenOnboarding();
     return (
@@ -204,5 +220,14 @@ export function ExternalLink({ href, children, className = 'link-arrow' }: { hre
         <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
             {children} <ArrowRight size={16} aria-hidden="true" />
         </a>
+    );
+}
+
+// The same arrow link, for a page on this site.
+export function ArrowLink({ to, children, className = 'link-arrow' }: { to: string; children: ReactNode; className?: string }) {
+    return (
+        <Link to={to} className={className}>
+            {children} <ArrowRight size={16} aria-hidden="true" />
+        </Link>
     );
 }

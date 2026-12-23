@@ -5,7 +5,7 @@ import type { ReactNode, RefObject } from 'react';
 // the progress rail, and the stacked version for phones, tablets, and reduced motion.
 
 export const NAV = 72; // the fixed navigation bar
-export const STEP_VH = 80; // scrolling distance per step, in viewport heights
+export const STEP_VH = 74; // scrolling distance per step, in viewport heights
 
 export const FROM = { key: '17000', name: 'Ethereum' };
 export const TO = { key: 'cardano', name: 'Cardano' };
@@ -13,8 +13,9 @@ export const TO = { key: 'cardano', name: 'Cardano' };
 export const STEPS = [
     { word: 'Send', text: 'Your contract calls the VIA gateway on its own chain. A message can carry tokens, data, or a contract call.' },
     { word: 'Confirm', text: 'The message waits for the number of block confirmations you set. Each new block makes the earlier ones harder to reverse.' },
-    { word: 'Sign', text: 'Signers run by VIA Labs check the message on the source chain, then sign it. You choose what else must sign.' },
-    { word: 'Deliver', text: `A relayer carries the signed message to ${TO.name}. The gateway there checks every signature. Relayers can't change a message.` },
+    { word: 'Sign', text: 'Signers run by VIA Labs confirm the message was really sent, then sign it. You can add signers of your own.' },
+    { word: 'Deliver', text: `A relayer carries the signed message to ${TO.name}. It can't change the message on the way.` },
+    { word: 'Verify', text: `The gateway on ${TO.name} verifies the signatures. If a required one is missing, it rejects the message.` },
     { word: 'Receive', text: `Your contract on ${TO.name} acts on the message. Here, it adds 100 tokens to an account.` },
 ];
 export const LAYERS = ['VIA Layer', 'Chain Layer', 'Project Layer'];
@@ -82,12 +83,12 @@ export function ProgressRail({ p, dark }: { p: number; dark?: boolean }) {
             <div className={`relative h-0.5 rounded-full ${dark ? 'bg-white/10' : 'bg-slate-200 dark:bg-white/10'}`}>
                 <div className={`absolute inset-y-0 left-0 rounded-full ${dark ? 'bg-white/60' : 'bg-cyan-600 dark:bg-via-teal'}`} style={{ width: `${p * 100}%` }} />
             </div>
-            <div className="mt-3 grid grid-cols-5">
+            <div className="mt-3 grid grid-cols-6">
                 {STEPS.map((s, i) => (
                     <span
                         key={s.word}
-                        className={`text-sm font-semibold transition-colors duration-300 ${
-                            at >= i ? (dark ? 'text-white' : 'text-slate-900 dark:text-white') : dark ? 'text-slate-600' : 'text-slate-400 dark:text-slate-600'
+                        className={`text-sm font-semibold transition-colors duration-300 2xl:text-base ${
+                            at >= i ? (dark ? 'text-white' : 'text-slate-900 dark:text-white') : dark ? 'text-slate-500' : 'text-slate-500'
                         }`}
                     >
                         <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span> {s.word}
@@ -107,7 +108,7 @@ export function StepText({ step, dark }: { step: number; dark?: boolean }) {
                 {String(step + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}
             </p>
             <h3 className={`mt-2 text-6xl font-semibold tracking-tightest xl:text-7xl ${dark ? 'text-white' : 'text-slate-900 dark:text-white'}`}>{s.word}</h3>
-            <p className={`mt-5 max-w-sm text-lg leading-relaxed ${dark ? 'text-slate-300' : 'text-body'}`}>{s.text}</p>
+            <p className={`mt-5 max-w-sm text-lg leading-relaxed 2xl:max-w-none 2xl:text-[21px] ${dark ? 'text-slate-300' : 'text-body'}`}>{s.text}</p>
         </div>
     );
 }

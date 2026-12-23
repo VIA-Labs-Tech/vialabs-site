@@ -1,110 +1,96 @@
-import { ArrowLeftRight, BadgeCheck, Bot, Building2, Coins, Database, Gamepad2, Image, Landmark, LineChart, Lock, Vote } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { CtaBand, PageHero, Section } from '../components/ui';
-import { useReveal } from '../hooks/useReveal';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { ChevronDown } from 'lucide-react';
+import { ArrowLink, CtaBand, ExternalLink, PageHero } from '../components/ui';
+import { calm, useSeen } from '../components/stage';
+import { LOOP, art } from '../components/UseCaseArt';
+import {
+    BURN_MINT,
+    CONTRACT_SOURCE,
+    DOCS_FAQ,
+    DOCS_MIDNIGHT,
+    HELLO_WORLD,
+    LOCK_RELEASE,
+    PRIVATE_ORACLE,
+    REF_INTEGRATION,
+    SUPPORTED_NETWORKS,
+    TECH_OVERVIEW,
+    WORK_WITH_US,
+} from '../links';
 
-const cases: { icon: LucideIcon; title: string; text: string[] }[] = [
-    {
-        icon: ArrowLeftRight,
-        title: 'Liquidity transfers',
-        text: [
-            'Move liquidity between chains for trading, lending, and treasury needs. You choose how many confirmations each transfer waits for, from fast to cautious.',
-        ],
-    },
-    {
-        icon: Database,
-        title: 'Oracles and data feeds',
-        text: [
-            'Bring data from outside the blockchain into your contracts. You run the data source, and VIA delivers the data to any connected chain. Examples include prices, sports results, flight status, and sensor readings.',
-        ],
-    },
-    {
-        icon: Bot,
-        title: 'AI agents',
-        text: [
-            'Give AI agents a way to act across chains. An agent can send instructions from one chain to contracts on others. It can also feed them data from outside the blockchain.',
-        ],
-    },
-    {
-        icon: Coins,
-        title: 'Stablecoins and tokens',
-        text: [
-            'Launch one token on many chains and keep one total supply. Choose burn and mint, lock and mint, or lock and release.',
-            "Chains can also launch USDC with Circle's Bridged USDC Standard, and VIA Labs helps with the launch.",
-            'USDM, the fiat-backed stablecoin from Moneta, moves between Cardano and Midnight using VIA.',
-        ],
-    },
-    {
-        icon: LineChart,
-        title: 'DeFi',
-        text: [
-            'Build lending, liquidity, and trading apps that work across chains. A contract on one chain can send its state to a contract on another chain, which acts on it.',
-        ],
-    },
-    {
-        icon: Building2,
-        title: 'Enterprise systems',
-        text: ['Send events from your existing systems into smart contracts, plain or encrypted. Your contracts act on what your backend reports.'],
-    },
-    {
-        icon: Landmark,
-        title: 'Real-world assets',
-        text: ['Carry ownership records and attestations for tokenized assets between chains. The asset can stay on one chain while apps on other chains read its records.'],
-    },
-    {
-        icon: BadgeCheck,
-        title: 'Identity and credentials',
-        text: ["Prove a credential or reputation on one chain, and use it in an app on another. Users don't need to prove it again on each chain."],
-    },
-    {
-        icon: Vote,
-        title: 'Governance',
-        text: ['Collect votes from token holders on many chains, and act on the result on one chain. Holders vote from the chain where they keep their tokens.'],
-    },
-    {
-        icon: Gamepad2,
-        title: 'Gaming',
-        text: ['Move items, progress, and achievements between chains. Players keep what they earn when a game runs on more than one chain.'],
-    },
-    {
-        icon: Image,
-        title: 'NFTs',
-        text: ['Move NFTs between chains, or update their metadata on every chain. One collection can live on several chains and stay in sync.'],
-    },
-    {
-        icon: Lock,
-        title: 'Privacy with Midnight',
-        text: ['Midnight is a blockchain built for data protection. VIA connects Midnight to Cardano, so apps can move tokens and data between the two.'],
-    },
+// Each use case is a name, one line, and the page to read next. Its picture is in UseCaseArt, in the same order.
+const useCases = [
+    { title: 'Stablecoins and tokens', text: 'Put one token on many chains and keep one total supply.', href: BURN_MINT },
+    { title: 'Liquidity transfers', text: 'Lock tokens on one chain and release them from a pool on another.', href: LOCK_RELEASE },
+    { title: 'NFTs', text: 'Move NFTs between chains and keep their artwork in sync.', href: REF_INTEGRATION },
+    { title: 'DeFi', text: 'Deposit on one chain and borrow on another.', href: TECH_OVERVIEW },
+    { title: 'Oracles and data feeds', text: 'Bring prices, scores, and sensor readings to any connected chain.', href: PRIVATE_ORACLE },
+    { title: 'AI agents', text: 'Let an agent send instructions to contracts on other chains.', href: HELLO_WORLD },
+    { title: 'Enterprise systems', text: 'Release a payment when your warehouse says the goods arrived.', href: WORK_WITH_US },
+    { title: 'Real-world assets', text: 'Keep the asset on one chain and share its ownership records with others.', href: HELLO_WORLD },
+    { title: 'Identity and credentials', text: 'Check a user once and accept the result on other chains.', href: DOCS_FAQ },
+    { title: 'Governance', text: 'Let holders vote from their own chain and count the result on one.', href: SUPPORTED_NETWORKS },
+    { title: 'Gaming', text: 'Give players the same items on every chain your game uses.', href: CONTRACT_SOURCE },
+    { title: 'Privacy with Midnight', text: 'Connect Cardano to Midnight, a chain built for data protection.', href: DOCS_MIDNIGHT },
 ];
 
+// Twelve names and one picture at a time. On a wide screen the picture sits beside the list, and it moves on
+// by itself until the visitor picks a name. On a phone it opens under the name. Every line stays in the page's
+// HTML, so search tools read all twelve.
 export function UseCases() {
-    useReveal();
+    const [on, setOn] = useState(0);
+    const [picked, setPicked] = useState(false);
+    const [over, setOver] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
+    const seen = useSeen(ref);
+    useEffect(() => {
+        if (picked || over || !seen || calm() || !window.matchMedia('(min-width: 1024px)').matches) return;
+        const t = window.setTimeout(() => setOn((on + 1) % useCases.length), LOOP * 1000);
+        return () => clearTimeout(t);
+    }, [on, picked, over, seen]);
+    const pick = (i: number, e: MouseEvent<HTMLButtonElement>) => {
+        const button = e.currentTarget, y = button.getBoundingClientRect().top;
+        flushSync(() => { setPicked(true); setOn(i); });
+        // On a phone, the one above closes. Keep the name the visitor tapped where it was.
+        window.scrollBy({ top: button.getBoundingClientRect().top - y, behavior: 'instant' });
+    };
     return (
         <main>
             <PageHero title="Designed for any application">
-                <p>VIA carries any data between smart contracts, so the list of uses stays open. These examples show where teams often start.</p>
+                <p className="[text-wrap:balance]">VIA carries any data between smart contracts. Here's where teams often start.</p>
             </PageHero>
 
-            <Section>
-                <div className="panel">
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-3">
-                        {cases.map(({ icon: Icon, title, text }, i) => (
-                            <div key={title} data-reveal style={{ transitionDelay: `${(i % 3) * 80}ms` }}>
-                                <article className="card card-hover h-full p-7">
-                                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 ring-1 ring-inset ring-cyan-600/10 dark:bg-via-teal/10 dark:text-via-teal dark:ring-via-teal/20">
-                                        <Icon size={21} aria-hidden="true" />
-                                    </span>
-                                    <h2 className="mt-6 text-lg font-semibold text-slate-900 dark:text-white">{title}</h2>
-                                    <div className="mt-2 text-body space-y-3">
-                                        {text.map((t) => <p key={t}>{t}</p>)}
+            <section className="container-x py-14 md:py-24">
+                <div ref={ref} className="relative" onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)} onFocus={() => setOver(true)} onBlur={() => setOver(false)}>
+                    <ul className="border-t hairline lg:w-[38.5%]">
+                        {useCases.map(({ title, text, href }, i) => {
+                            const Art = art[i];
+                            return (
+                            <li key={title} className="border-b hairline">
+                                <h2>
+                                    <button type="button" aria-expanded={i === on} aria-controls={`use-${i}`} onClick={(e) => pick(i, e)} className={`flex w-full items-center justify-between gap-4 py-3.5 text-left text-xl font-semibold tracking-tight md:text-2xl ${i === on ? 'text-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'}`}>
+                                        {title}<ChevronDown size={20} className={`shrink-0 text-slate-400 transition-transform lg:hidden ${i === on ? 'rotate-180' : ''}`} aria-hidden="true" />
+                                    </button>
+                                </h2>
+                                <div id={`use-${i}`} hidden={i !== on} className="pb-8 pt-2 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[56%] lg:p-0">
+                                    <div className="lg:sticky lg:top-28">
+                                        <div className="aspect-[16/9] overflow-hidden rounded-2xl lg:rounded-[1.75rem]">
+                                            {i === on && <Art />}
+                                        </div>
+                                        <p className="mt-5 text-lg leading-snug text-slate-700 [text-wrap:balance] dark:text-slate-300 lg:mt-8 lg:max-w-xl lg:text-2xl lg:leading-snug">{text}</p>
+                                        <ExternalLink href={href} className="link-arrow mt-3 lg:mt-4">Read more<span className="sr-only"> about {title}</span></ExternalLink>
                                     </div>
-                                </article>
-                            </div>
-                        ))}
-                    </div>
+                                </div>
+                            </li>
+                            );
+                        })}
+                    </ul>
                 </div>
-            </Section>
+                <p className="mt-10 text-body md:text-lg">
+                    <span className="mr-2.5 inline-block h-2 w-2 rounded-full bg-emerald-500 align-middle" aria-hidden="true" /><strong className="font-semibold text-slate-900 dark:text-white">Live on mainnet:</strong> USDM, the fiat-backed stablecoin from Moneta, moves between Cardano and Midnight using VIA. <ArrowLink to="/blog/usdm-cardano-to-midnight" className="link-arrow whitespace-nowrap">See how</ArrowLink>
+                </p>
+            </section>
 
             <CtaBand title="Not on this list?" text="VIA carries any data your contract can encode. Tell us what you want to build." />
         </main>

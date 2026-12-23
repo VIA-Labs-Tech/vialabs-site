@@ -1,185 +1,97 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FileCode, Database, CreditCard } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Coins, Database, Image as ImageIcon } from 'lucide-react';
+import { ChainMark, Pill, Tick, calm, dots, face, u, useSeen } from '../stage';
+import type { CSSProperties } from 'react';
 
-const packets = [
-  { type: 'Tokens', icon: CreditCard, color: '#FF00FF', darkColor: '#FF00FF', label: 'USDC transfer' },
-  { type: 'NFTs', icon: FileCode, color: '#00E5E5', darkColor: '#00E5E5', label: 'NFT metadata' },
-  { type: 'Any data', icon: Database, color: '#0f172a', darkColor: '#e2e8f0', label: 'Contract state' },
+// "Tokens, NFTs, and any data": one contract sends, another receives, and the message carries something different
+// each time. It uses the same cards, panel, and moving message as the security section above it.
+
+function Art() {
+    return (
+        <svg viewBox="0 0 40 40" className="h-full w-full rounded-[9px]" aria-hidden="true">
+            <defs><linearGradient id="nft-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#C9F3F5" /><stop offset="1" stopColor="#E9D9FA" /></linearGradient></defs>
+            <rect width="40" height="40" fill="url(#nft-sky)" /><circle cx="28" cy="13" r="5" fill="#fff" /><path d="M0 33 L12 19 L21 28 L29 21 L40 32 V40 H0 Z" fill="#22708A" opacity="0.75" /><path d="M0 40 V36 L10 29 L22 38 L31 31 L40 37 V40 Z" fill="#0F172A" opacity="0.8" />
+        </svg>
+    );
+}
+const LOADS: { name: string; text: string; Icon: typeof Coins; pill: string; big: string; small: string; art: ReactNode }[] = [
+    { name: 'Tokens', text: 'Move a balance from one chain to another.', Icon: Coins, pill: '100 tokens', big: '100 tokens', small: 'In an account', art: <Coins className="h-[58%] w-[58%]" strokeWidth={1.8} /> },
+    { name: 'NFTs', text: 'Move an NFT, or update its details on every chain.', Icon: ImageIcon, pill: 'NFT #204', big: 'NFT #204', small: 'And its details', art: <Art /> },
+    { name: 'Any data', text: 'Send contract state, such as the result of a vote.', Icon: Database, pill: 'Vote result', big: 'Vote passed', small: '1,204 to 310', art: <Database className="h-[56%] w-[56%]" strokeWidth={1.8} /> },
 ];
+const BEATS = [1100, 1250, 2300]; // it sits in the first contract, crosses, then rests in the second
 
-export default function GeneralizedMessagingSection() {
-  const [activePacket, setActivePacket] = useState(0);
-  const [timerKey, setTimerKey] = useState(0);
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    const check = () => setIsDark(document.documentElement.classList.contains('dark'));
-    check();
-    const observer = new MutationObserver(check);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActivePacket((prev) => (prev + 1) % 3);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [timerKey]);
-
-  const handleManualSelect = (index: number) => {
-    setActivePacket(index);
-    setTimerKey(prev => prev + 1);
-  };
-
-  const currentPacket = packets[activePacket];
-  const packetColor = isDark ? currentPacket.darkColor : currentPacket.color;
-
-  return (
-    <div className="w-full">
-      <div className="grid min-[1116px]:grid-cols-2 gap-8 md:gap-16 items-center">
-
-        {/* Text Content */}
-        <div>
-          <h2 className="h-section mb-6">
-            Tokens, NFTs, and any data
-          </h2>
-          <p className="text-lg text-slate-500 dark:text-slate-400 mb-8 leading-relaxed">
-            VIA carries any data your contract can encode. A message can move a token, update an NFT, or carry contract state to another chain.
-          </p>
-
-          <div className="space-y-4">
-            {packets.map((p, idx) => (
-              <motion.button
-                key={idx}
-                onClick={() => handleManualSelect(idx)}
-                whileHover={{ scale: 1.02, x: 5 }}
-                whileTap={{ scale: 0.98 }}
-                className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-300 text-left ${idx === activePacket
-                  ? 'bg-white dark:bg-ink-800 border-via-teal shadow-lg shadow-via-teal/5'
-                  : 'bg-[#F5F5F7] dark:bg-[#0F1117] border-transparent opacity-60 hover:opacity-100 hover:bg-white dark:hover:bg-[#1a1b23] hover:border-slate-200 dark:hover:border-slate-700'
-                  }`}
-              >
-                <div className={`p-2 rounded-lg ${idx === activePacket ? 'bg-via-teal/10' : 'bg-slate-200 dark:bg-slate-700'}`}>
-                  <p.icon className={`w-5 h-5 ${idx === activePacket ? 'text-via-teal' : 'text-slate-500 dark:text-slate-400'}`} />
-                </div>
-                <div>
-                  <h4 className="font-bold text-slate-900 dark:text-white text-sm">{p.type}</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Example: {p.label}</p>
-                </div>
-              </motion.button>
-            ))}
-          </div>
+function Contract({ chain, name, full, load, side }: { chain: string; name: string; full: boolean; load: number; side: 'from' | 'to' }) {
+    return (
+        <div className={`absolute rounded-[18px] ${face}`} style={{ width: u(208), height: u(168), top: u(71), [side === 'from' ? 'left' : 'right']: u(26), zIndex: 2, padding: u(16) } as CSSProperties}>
+            <p className="flex items-center font-medium text-slate-500 dark:text-slate-400" style={{ gap: u(8), fontSize: u(13) }}><ChainMark chain={chain} style={{ width: u(20), height: u(20) }} /> {name}</p>
+            <p className="font-semibold text-slate-900 dark:text-white" style={{ fontSize: u(15.5), marginTop: u(4) }}>Your contract</p>
+            <div className="absolute border-t border-slate-200 dark:border-white/10" style={{ left: u(16), right: u(16), top: u(70) }} />
+            {/* Every kind of content stays in place and fades on its own, so the old one leaves as itself */}
+            {LOADS.map((l, i) => {
+                const on = full && i === load;
+                return (
+                    <div key={l.name} className="absolute flex items-center transition-[opacity,transform] duration-300" style={{ left: u(16), right: u(12), bottom: u(18), gap: u(10), opacity: on ? 1 : 0, transform: on ? 'none' : 'scale(0.94)', transitionDelay: on ? '140ms' : '0ms' }}>
+                        <span className="flex shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-slate-700 dark:bg-white/[0.08] dark:text-slate-200" style={{ width: u(42), height: u(42) }}>{l.art}</span>
+                        <span className="min-w-0">
+                            <span className="block whitespace-nowrap font-semibold text-slate-900 dark:text-white" style={{ fontSize: u(14.5), lineHeight: 1.3 }}>{l.big}</span>
+                            <span className="block whitespace-nowrap text-slate-500 dark:text-slate-400" style={{ fontSize: u(11.5), lineHeight: 1.35 }}>{l.small}</span>
+                        </span>
+                    </div>
+                );
+            })}
+            <p className="absolute text-slate-400 transition-opacity duration-300 dark:text-slate-500" style={{ left: u(16), bottom: u(30), fontSize: u(13), opacity: full ? 0 : 1, transitionDelay: full ? '0ms' : '200ms' }}>{side === 'from' ? 'Sent' : 'Waiting for a message'}</p>
+            {side === 'to' && <span className="absolute transition-opacity duration-300" style={{ right: u(14), top: u(16), opacity: full ? 1 : 0 }}><Tick on size={20} /></span>}
         </div>
+    );
+}
 
-        {/* The Graphic: Engineered Data Pipeline — hidden on mobile */}
-        <motion.div
-          whileHover={{ scale: 1.02 }}
-          className="relative h-[400px] bg-white dark:bg-[#1a1b23] rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden items-center justify-center hidden min-[1116px]:flex"
-        >
-
-          {/* Background Grid inside card */}
-          <div className="absolute inset-0 opacity-30 dark:opacity-10"
-            style={{
-              backgroundImage: "linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px)",
-              backgroundSize: "20px 20px"
-            }}>
-          </div>
-
-          {/* Source Chain Node */}
-          <div className="absolute left-10 top-1/2 -translate-y-1/2 w-24 h-32 bg-slate-50 dark:bg-[#0F1117] rounded-xl border-2 border-slate-200 dark:border-slate-700 shadow-sm flex flex-col items-center justify-center z-10 group">
-            <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center mb-2">
-              <div className="w-3 h-3 bg-slate-900 dark:bg-slate-300 rounded-sm"></div>
+export default function Payloads() {
+    const box = useRef<HTMLDivElement>(null);
+    const seen = useSeen(box);
+    const [{ load, beat }, set] = useState({ load: 1, beat: 2 });
+    const [stay, setStay] = useState(false);
+    useEffect(() => {
+        if (!seen || calm()) return;
+        const id = window.setTimeout(() => set((s) => (s.beat < 2 ? { ...s, beat: s.beat + 1 } : { load: stay ? s.load : (s.load + 1) % LOADS.length, beat: 0 })), BEATS[beat]);
+        return () => clearTimeout(id);
+    }, [seen, beat, load, stay]);
+    const pick = (i: number) => {
+        setStay(true);
+        set({ load: i, beat: calm() ? 2 : 0 });
+    };
+    return (
+        <div>
+            <div className="max-w-3xl">
+                <h2 className="h-section">Tokens, NFTs, and any data</h2>
+                <p className="mt-5 text-lg text-body md:text-xl">VIA carries any data your contract can encode. A message can move a token, update an NFT, or carry contract state to another chain.</p>
             </div>
-            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">Chain A</span>
-          </div>
-
-          {/* Destination Chain Node */}
-          <div className="absolute right-10 top-1/2 -translate-y-1/2 w-24 h-32 bg-slate-50 dark:bg-[#0F1117] rounded-xl border-2 border-slate-200 dark:border-slate-700 shadow-sm flex flex-col items-center justify-center z-10">
-            <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center mb-2">
-              <div className="w-3 h-3 bg-via-teal rounded-sm"></div>
-            </div>
-            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">Chain B</span>
-          </div>
-
-          {/* Connection Line */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none">
-            <path
-              d="M 130 200 C 200 200, 300 200, 450 200"
-              fill="none"
-              stroke="#e2e8f0"
-              strokeWidth="2"
-              strokeDasharray="6 6"
-              className="dark:stroke-slate-700"
-            />
-          </svg>
-
-          {/* Animated Packet */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activePacket}
-              initial={{ x: -150, opacity: 0, scale: 0.8 }}
-              animate={{
-                x: 150,
-                opacity: [0, 1, 1, 1, 0],
-                scale: 1
-              }}
-              transition={{
-                duration: 3,
-                ease: "easeInOut",
-                times: [0, 0.1, 0.5, 0.9, 1]
-              }}
-              className="absolute z-20 top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2"
-            >
-              <div className="relative">
-                {/* Glow effect */}
-                <div
-                  className="absolute inset-0 blur-xl opacity-50"
-                  style={{ backgroundColor: packetColor }}
-                ></div>
-
-                {/* The Packet Body */}
-                <div className="relative w-16 h-16 bg-white dark:bg-[#1a1b23] rounded-xl border shadow-lg flex items-center justify-center overflow-hidden" style={{ borderColor: packetColor }}>
-                  {/* Inner graphical representation of data */}
-                  <div className="absolute inset-0 opacity-10" style={{ backgroundColor: packetColor }}></div>
-                  <currentPacket.icon className="w-8 h-8" style={{ color: packetColor }} />
-
-                  {/* Technical bits animation */}
-                  <motion.div
-                    animate={{ y: [0, -40] }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-                    className="absolute left-1 top-0 opacity-20 text-[6px] font-mono leading-tight"
-                  >
-                    010101<br />101010<br />001100<br />110011
-                  </motion.div>
+            <div ref={box} className="mt-12 grid items-stretch gap-4 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-5">
+                <div className="flex flex-col gap-3">
+                    {LOADS.map(({ name, text, Icon }, i) => (
+                        <button key={name} type="button" onClick={() => pick(i)} aria-pressed={i === load} className={`card flex flex-1 items-center gap-4 p-5 text-left transition-[border-color] duration-300 hover:!border-slate-400 dark:hover:!border-white/30 sm:p-6 ${i === load ? '!border-slate-300 dark:!border-white/15' : ''}`}>
+                            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${i === load ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-ink-900' : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-300'}`}><Icon size={22} strokeWidth={1.9} /></span>
+                            <span>
+                                <span className="block text-lg font-semibold text-slate-900 dark:text-white">{name}</span>
+                                <span className="mt-1 block text-body">{text}</span>
+                            </span>
+                        </button>
+                    ))}
                 </div>
-
-                {/* Label Badge */}
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                  className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-bold rounded-full"
-                >
-                  {currentPacket.label}
-                </motion.div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Success Pulse at Destination */}
-          <motion.div
-            key={`pulse-${activePacket}`}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 2, opacity: 0 }}
-            transition={{ delay: 2.2, duration: 1 }}
-            className="absolute right-14 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full border-2 border-via-teal"
-          ></motion.div>
-
-        </motion.div>
-
-      </div>
-    </div >
-  );
+                <div className={`card relative flex items-center overflow-hidden ${dots}`}>
+                    <div className="relative w-full" style={{ aspectRatio: '640 / 310', containerType: 'inline-size' } as CSSProperties} aria-hidden="true">
+                        <div className="absolute inset-0" style={{ '--u': 'calc(100cqw / 640)' } as CSSProperties}>
+                            <svg viewBox="0 0 640 310" className="absolute inset-0 h-full w-full" fill="none" strokeWidth={2}><path d="M 220 155 H 420" className="stroke-cyan-600/40 dark:stroke-via-teal/35" /></svg>
+                            <Contract side="from" chain="43114" name="Avalanche" load={load} full={beat === 0} />
+                            <Contract side="to" chain="cardano" name="Cardano" load={load} full={beat === 2} />
+                            <div key={load} className="absolute left-0" style={{ top: u(155), zIndex: 1, transform: `translateX(${u(beat === 0 ? 190 : 450)})`, opacity: beat === 1 ? 1 : 0, transition: beat === 1 ? `transform ${BEATS[1]}ms cubic-bezier(0.45,0,0.3,1), opacity 160ms` : 'opacity 160ms' }}>
+                                <div className="-translate-x-1/2 -translate-y-1/2"><Pill>{LOADS[load].pill}</Pill></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
 }

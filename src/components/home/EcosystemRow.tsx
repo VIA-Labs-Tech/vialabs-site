@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChainMark } from '../ui';
+import { ArrowLink, ChainMark, ExternalLink } from '../ui';
 
 export interface Ecosystem {
     name: string;
     lang: string;
     marks: [key: string, label: string][];
+    link: [label: string, href: string]; // where to read more: a page here or in the docs
 }
 
 interface Station {
@@ -59,7 +60,10 @@ export function EcosystemRow({ ecosystems }: { ecosystems: Ecosystem[] }) {
                                 ))}
                             </div>
                             <h3 className="mt-6 text-lg font-semibold text-slate-900 dark:text-white">{e.name}</h3>
-                            <p className="mt-1 text-body">Contracts in {e.lang}</p>
+                            <p className="mt-1 flex-1 text-body">Contracts in {e.lang}</p>
+                            {e.link[1].startsWith('/')
+                                ? <ArrowLink to={e.link[1]} className="link-arrow mt-5 self-start text-[15px]">{e.link[0]}</ArrowLink>
+                                : <ExternalLink href={e.link[1]} className="link-arrow mt-5 self-start text-[15px]">{e.link[0]}</ExternalLink>}
                         </div>
                     </div>
                 ))}

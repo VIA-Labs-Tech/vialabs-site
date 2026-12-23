@@ -1,5 +1,7 @@
 import { build, defineConfig, type Plugin, type ResolvedConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { marked, type Token } from 'marked'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -14,6 +16,37 @@ interface PageMeta {
     title: string
     description: string
     noindex?: boolean
+    date?: string
+    image?: string
+}
+
+// Turns a blog post (src/blog/*.md) into its details and its HTML. The lines between the --- marks hold the details.
+function blogPosts(): Plugin {
+    return {
+        name: 'blog-posts',
+        async transform(source, id) {
+            if (!id.endsWith('.md')) return
+            const parts = source.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
+            if (!parts) throw new Error(`blog: ${id} has no details between --- marks`)
+            const post: Record<string, string> = {}
+            for (const line of parts[1].split('\n')) {
+                const at = line.indexOf(':')
+                post[line.slice(0, at).trim()] = line.slice(at + 1).trim().replace(/^"(.*)"$/, '$1')
+            }
+            for (const key of ['title', 'date', 'description']) if (!post[key]) throw new Error(`blog: ${id} has no ${key}`)
+            // Posts are plain Markdown. Raw HTML or an odd link stops the build, so nothing pasted into a post can run on the site.
+            const walkTokens = (token: Token) => {
+                if (token.type === 'html') throw new Error(`blog: ${id} has raw HTML: ${token.raw.trim()}`)
+                if ((token.type === 'link' || token.type === 'image') && !/^(https:\/\/|\/(?!\/)|#|mailto:)/.test(token.href)) throw new Error(`blog: ${id} has a link that isn't allowed: ${token.href}`)
+            }
+            const html = (await marked.parse(parts[2], { async: true, walkTokens }))
+                .replace(/<a href="http/g, '<a target="_blank" rel="noopener noreferrer" href="http')
+                .replace(/<img /g, '<img loading="lazy" ')
+                .replace(/<table>/g, '<div class="post-table"><table>')
+                .replace(/<\/table>/g, '</table></div>')
+            return { code: `export default ${JSON.stringify({ ...post, html })}`, map: null }
+        },
+    }
 }
 
 const escapeAttr = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
@@ -86,9 +119,28 @@ function prerender(): Plugin {
                 let html = withMeta(template, page, server.SITE_URL)
                 // Google reads the site name from WebSite structured data on the homepage only.
                 if (page.path === '/') html = swapOnce(html, /<\/head>/g, `<script type="application/ld+json">${JSON.stringify(server.websiteJsonLd)}</script>\n  </head>`)
+                if (page.date) {
+                    html = swapOnce(html, /<\/head>/g, `<script type="application/ld+json">${JSON.stringify(server.postJsonLd(page))}</script>\n  </head>`)
+                    html = swapOnce(html, /<meta property="og:type" content="[^"]*"\s*\/?>/g, '<meta property="og:type" content="article" />')
+                }
+                if (page.image) html = html
+                    .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*"/g, `$1${server.SITE_URL}${page.image}"`)
+                    .replace(/\s*<meta property="og:image:(?:width|height)"[^>]*>/g, '')
                 html = html.replace(shell, () => `<div id="root">${body}</div>`)
+                // A page such as blog/some-post.html needs its folder first.
+                fs.mkdirSync(path.dirname(path.join(outDir, page.file)), { recursive: true })
                 fs.writeFileSync(path.join(outDir, page.file), html)
             }
+            // Browsers run only our own script files, plus the inline theme script, which the policy names by its hash.
+            const inline = [...template.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`)
+            const headers = path.join(outDir, '_headers')
+            fs.writeFileSync(headers, swapOnce(fs.readFileSync(headers, 'utf8'), /INLINE_SCRIPTS/g, inline.join(' ')))
+            // Each blog post joins the sitemap with its own date, and its .html copy redirects to the clean address.
+            const blog = all.filter((page) => page.date)
+            const sitemap = path.join(outDir, 'sitemap.xml')
+            const entries = blog.map((page) => `  <url>\n    <loc>${server.SITE_URL}${page.path}</loc>\n    <lastmod>${page.date}</lastmod>\n  </url>\n`).join('')
+            fs.writeFileSync(sitemap, swapOnce(fs.readFileSync(sitemap, 'utf8'), /<\/urlset>/g, `${entries}</urlset>`))
+            fs.appendFileSync(path.join(outDir, '_redirects'), blog.map((page) => `/${page.file}  ${page.path}  301!\n`).join(''))
             fs.rmSync(ssrDir, { recursive: true, force: true })
             config.logger.info(`prerender: wrote ${all.map((p) => p.file).join(', ')}`)
         },
@@ -97,7 +149,7 @@ function prerender(): Plugin {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-    plugins: [react(), prerender()],
+    plugins: [react(), blogPosts(), prerender()],
     // Keep images as separate files. Inlined logos would make the JavaScript bundle much larger.
     build: { assetsInlineLimit: 0 },
 })

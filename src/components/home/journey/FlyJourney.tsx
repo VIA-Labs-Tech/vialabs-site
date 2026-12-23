@@ -34,10 +34,9 @@ const S1: V3 = [-260, 0, 0]; // Ethereum
 const S2: V3 = [260, 0, 1000]; // block confirmations
 const S3: V3 = [-260, 0, 2000]; // signers
 const S4: V3 = [260, 0, 3400]; // Cardano
-const DIST = 980; // how far behind a stop the camera sits
+const DIST = 840; // how far behind a stop the camera sits; closer than before, so everything reads larger
 const SIDE = 170; // stops sit right of center, so the words on the left stay clear
 const PITCH = 0.14; // how far the camera looks down at a stop
-const WIDE: Cam = { x: 0, y: 1500, z: -1600, pitch: 0.46, focus: 4500, dof: 0 };
 const RING_R = [160, 193, 226]; // signer rings, one per security layer; the message card fits inside the first
 
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -51,7 +50,7 @@ const KEYS: V3[] = [
     add(S2, [-215, 240, 0]), // waiting beside the blocks
     add(S3, [0, 260, 0]), // inside the signer rings
     [(S3[0] + S4[0] - 135) / 2, 470, (S3[2] + S4[2]) / 2], // the relayer's arc between the chains
-    add(S4, [-135, 300, 0]), // at the gateway on Cardano
+    add(S4, [-135, 300, 0]), // at the gateway on Cardano, where the signatures are verified
     add(S4, [135, 300, 0]), // into your contract there
 ];
 // A centripetal Catmull-Rom curve passes through every key point with no kinks, loops, or overshoot
@@ -81,7 +80,7 @@ const LEN = PATH.reduce<number[]>((acc, p, i) => {
 }, []);
 const K = KEY_AT.map((i) => LEN[i]); // each key point, as a distance along the path
 // Where the message rests at the end of each step
-const MARKS = [K[1], K[2], K[3], K[5], K[6]];
+const MARKS = [K[1], K[2], K[3], K[5], K[5], K[6]];
 const pointAt = (g: number): V3 => {
     let i = 1;
     while (i < LEN.length - 1 && LEN[i] < g) i++;
@@ -94,10 +93,11 @@ function worldAt(P: number) {
     let g = lerp(K[0], K[1], ease(span(u[0], 0.45, 0.9)));
     if (P >= 1) g = lerp(K[1], K[2], ease(span(u[1], 0, 0.3)));
     if (P >= 2) g = lerp(K[2], K[3], ease(span(u[2], 0, 0.3)));
-    if (P >= 3) g = lerp(K[3], K[5], ease(span(u[3], 0, 0.82)));
-    if (P >= 4) g = lerp(K[5], K[6], ease(span(u[4], 0, 0.3)));
+    if (P >= 3) g = lerp(K[3], K[5], ease(span(u[3], 0, 0.92)));
+    if (P >= 4) g = K[5]; // it waits at the gateway while the signatures are verified
+    if (P >= 5) g = lerp(K[5], K[6], ease(span(u[5], 0, 0.3)));
     // At the end it sinks into your contract on Cardano
-    const sink = P >= 4 ? ease(span(u[4], 0.3, 0.45)) : 0;
+    const sink = P >= 5 ? ease(span(u[5], 0.3, 0.45)) : 0;
     const pos = pointAt(g);
     pos[1] -= sink * 100;
     return {
@@ -108,12 +108,13 @@ function worldAt(P: number) {
         grow: easeOutBack(span(u[0], 0.05, 0.4)),
         confirmations: P < 1 ? 0 : Math.round(span(u[1], 0.3, 0.95) * BLOCKS),
         signed: LAYERS.map((_, k) => (P < 2 ? 0 : span(u[2], 0.42 + 0.17 * k, 0.52 + 0.17 * k))),
-        checked: LAYERS.map((_, k) => P >= 3 && u[3] >= 0.86 + 0.04 * k),
-        relayer: P >= 3 && P < 4 ? Math.min(span(u[3], 0.16, 0.26), 1 - span(u[3], 0.66, 0.74)) : 0, // once clear of the rings
+        checked: LAYERS.map((_, k) => P >= 4 && u[4] >= 0.24 + 0.2 * k),
+        relayer: P >= 3 && P < 4 ? Math.min(span(u[3], 0.16, 0.26), 1 - span(u[3], 0.5, 0.6)) : 0, // once clear of the rings
         leaving: P >= 3 ? span(u[3], 0.02, 0.25) : 0, // the signers step back once the message leaves
-        balance: P < 4 ? 0 : Math.round(100 * ease(span(u[4], 0.35, 0.8))),
-        burst: P < 4 ? 0 : span(u[4], 0.35, 0.95),
-        route: span(P, 4.75, 5),
+        balance: P < 5 ? 0 : Math.round(100 * ease(span(u[5], 0.35, 0.8))),
+        burst: P < 5 ? 0 : span(u[5], 0.35, 0.95),
+        route: 0,
+        trail: P < 5 ? 1 : 1 - span(u[5], 0.3, 0.7),
     };
 }
 type World = ReturnType<typeof worldAt>;
@@ -141,7 +142,7 @@ const mixCam = (a: Cam, b: Cam, k: number): Cam => ({
 });
 function flyCam(P: number, pos: V3): Cam {
     const c = (f: V3) => stopCam(f, SIDE, DIST);
-    let cam = WIDE;
+    let cam = c(F1);
     let target = F1; // what the camera looks at, which the lens keeps sharp
     if (P > 3 && P < 4) {
         // While the relayer crosses, the camera follows the message
@@ -149,7 +150,9 @@ function flyCam(P: number, pos: V3): Cam {
         cam = mixCam(mixCam(c(F3), c(pos), k1), c(F4), k2);
         target = mix3(mix3(F3, pos, k1), F4, k2);
     } else {
-        const keys: [number, Cam, V3][] = [[0, WIDE, F1], [0.35, c(F1), F1], [1, c(F1), F1], [1.3, c(F2), F2], [2, c(F2), F2], [2.3, c(F3), F3], [3, c(F3), F3], [4, c(F4), F4], [4.75, c(F4), F4], [5, WIDE, F4]];
+        // It opens and ends close up. The first shot sits a step back from Ethereum and moves in as you scroll.
+        const open = stopCam(F1, SIDE, DIST * 1.16);
+        const keys: [number, Cam, V3][] = [[0, open, F1], [0.5, c(F1), F1], [1, c(F1), F1], [1.3, c(F2), F2], [2, c(F2), F2], [2.3, c(F3), F3], [3, c(F3), F3], [4, c(F4), F4], [6, stopCam(F4, SIDE, DIST * 0.94), F4]];
         for (let i = 1; i < keys.length; i++) {
             const [pa, a, ta] = keys[i - 1];
             const [pb, b, tb] = keys[i];
@@ -167,7 +170,7 @@ function flyCam(P: number, pos: V3): Cam {
 // A still frames its stop in the middle, close enough to fill the box. The signers' labels stand right
 // of the rings, so that still centers the rings and labels together.
 function stillCam(step: number, W: number, H: number): Cam {
-    const f = [F1, F2, F3, F4, F4][step];
+    const f = [F1, F2, F3, F4, F4, F4][step];
     const lens = H * 1.05;
     return stopCam(f, step === 2 ? -80 : 0, Math.max((640 * lens) / (0.94 * W), (600 * lens) / (0.92 * H)));
 }
@@ -204,11 +207,12 @@ function placed(v: Proj, cam: Cam, anchor: 'bottom' | 'center' = 'bottom', lift 
 // white, and green means checked or done.
 const card = 'rounded-2xl border bg-[linear-gradient(180deg,rgba(255,255,255,0.07),rgba(255,255,255,0.02))]';
 const litCard = 'border-white/35 bg-[#171c26] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_48px_-18px_rgba(255,255,255,0.22)]';
+const doneCard = 'border-[#3fcf8e]/70 bg-[#131f1c] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_56px_-16px_rgba(63,207,142,0.55)]';
 const idleCard = 'border-white/[0.11] bg-[#10141c] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_30px_60px_-26px_rgba(0,0,0,0.95)]';
 
-function WorldCard({ title, caption, lit, children }: { title: string; caption: ReactNode; lit: boolean; children?: ReactNode }) {
+function WorldCard({ title, caption, lit, done, children }: { title: string; caption: ReactNode; lit: boolean; done?: boolean; children?: ReactNode }) {
     return (
-        <div className={`w-[244px] px-5 py-4 transition-colors duration-500 ${card} ${lit ? litCard : idleCard}`}>
+        <div className={`w-[244px] px-5 py-4 transition-colors duration-500 ${card} ${done ? doneCard : lit ? litCard : idleCard}`}>
             <div className="flex items-baseline justify-between gap-3">
                 <p className="whitespace-nowrap text-[18px] font-semibold text-white">{title}</p>
                 {children}
@@ -276,7 +280,7 @@ function Gate({ signed, leaving }: { signed: number[]; leaving: number }) {
                 const y = -100 + 50 * k;
                 const x = Math.sqrt(r * r - y * y);
                 return (
-                    <g key={label} opacity={1 - 0.6 * leaving}>
+                    <g key={label} opacity={1 - 0.94 * leaving}>
                         {v > 0 && <circle r={r} fill="none" strokeWidth={10} className="stroke-white" opacity={0.05 * v} />}
                         <circle r={r} fill="none" strokeWidth={2.5} className="stroke-white" opacity={0.16 + 0.6 * v} />
                         <g opacity={1 - leaving}>
@@ -312,7 +316,7 @@ function Packet({ w }: { w: World }) {
                                 }`}
                                 style={v > 0 && !ok ? { transform: `scale(${easeOutBack(v).toFixed(3)})` } : undefined}
                             >
-                                {(ok || v >= 1) && <Check size={12} strokeWidth={3.5} aria-hidden="true" />}
+                                {(ok || v > 0) && <Check size={12} strokeWidth={3.5} aria-hidden="true" />}
                             </span>
                             {label.split(' ')[0]}
                         </span>
@@ -440,12 +444,12 @@ function drawFloor(ctx: CanvasRenderingContext2D, W: number, H: number, cam: Cam
             ctx.strokeStyle = color;
             ctx.lineWidth = width;
             for (let f = 1; f <= FADES; f++) {
-                ctx.globalAlpha = (alpha * f) / FADES;
+                ctx.globalAlpha = (alpha * w.trail * f) / FADES;
                 ctx.beginPath();
                 let on = false;
                 for (let i = 1; i < trail.length; i++) {
                     const a = trail[i - 1], b = trail[i];
-                    if (a.g < from || Math.ceil(FADES * clamp01((Math.min(a.p.d, b.p.d) - 350) / 600)) !== f) {
+                    if (a.g < from || Math.ceil(FADES * clamp01((Math.min(a.p.d, b.p.d) - 0.66 * cam.focus) / (0.3 * cam.focus))) !== f) {
                         on = false;
                         continue;
                     }
@@ -570,7 +574,7 @@ function FlyScene({ P, still }: { P: number; still?: boolean }) {
     const at = (p: V3, anchor: 'bottom' | 'center' = 'bottom', lift = 0) => placed(pr(p), cam, anchor, lift);
     const base = 'absolute left-0 top-0 origin-top-left select-none';
     const s1 = step === 0;
-    const s4 = step === 4 || (step === 3 && w.u[3] > 0.8);
+    const s4 = step >= 4 || (step === 3 && w.u[3] > 0.8);
 
     return (
         <div ref={box} className="fly-sky absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -607,13 +611,13 @@ function FlyScene({ P, still }: { P: number; still?: boolean }) {
                     <div className={base} style={at(add(S4, [-135, 120, 0]))}>
                         <WorldCard
                             title="VIA gateway"
-                            caption={w.checked[2] ? <span className="text-[#3fcf8e]">Signatures checked</span> : 'Checks every signature'}
-                            lit={step === 3 && w.u[3] > 0.8}
+                            caption={w.checked[2] ? <span className="text-[#3fcf8e]">Signatures verified</span> : 'Verifies the signatures'}
+                            lit={step === 4 || (step === 3 && w.u[3] > 0.8)}
                         />
                     </div>
                     <div className={base} style={at(add(S4, [135, 120, 0]))}>
-                        <WorldCard title="Your contract" caption="Token contract" lit={w.balance > 0}>
-                            {w.balance > 0 && <span className="text-[18px] font-semibold tabular-nums text-[#3fcf8e]">+{w.balance}</span>}
+                        <WorldCard title="Your contract" caption="Token contract" lit={w.balance > 0} done={w.balance >= 100}>
+                            {w.balance > 0 && <span className="text-[24px] font-semibold leading-none tabular-nums text-[#3fcf8e]">+{w.balance}</span>}
                         </WorldCard>
                     </div>
 
@@ -647,20 +651,21 @@ function PinnedFly() {
     const P = p * STEPS.length;
     const step = Math.min(STEPS.length - 1, Math.floor(P));
     return (
-        <div ref={track} className="relative" style={{ height: `calc(${100 + STEPS.length * STEP_VH}vh - ${NAV}px)` }}>
+        <div ref={track} data-track className="relative" style={{ height: `calc(${100 + STEPS.length * STEP_VH}vh - ${NAV}px)` }}>
             <div className="sticky overflow-hidden" style={{ top: NAV, height: `calc(100vh - ${NAV}px)` }}>
                 <FlyScene P={P} />
-                {/* The words sit on frosted glass, so the world behind them never gets in the way */}
+                {/* The words stand on their own, over a soft shade that keeps the world behind them quiet */}
+                <div className="pointer-events-none absolute inset-y-0 left-0 z-[49999]" style={{ width: 'calc((100vw - min(100vw, 80rem)) / 2 + 560px)', background: 'linear-gradient(90deg, #0B0D12 calc(100% - 330px), rgba(11,13,18,0.82) calc(100% - 210px), transparent)' }} aria-hidden="true" />
                 <div className="container-x pointer-events-none absolute inset-0 z-[50000] flex items-center pb-16">
                     <div
-                        className="w-[400px] rounded-3xl border border-white/10 bg-ink-900/55 p-8 shadow-[0_40px_100px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl transition-opacity duration-500"
-                        style={{ opacity: P >= 0.22 ? 1 : 0 }}
+                        className="w-[400px]"
                     >
                         <StepText step={step} dark />
+                        {step === 0 && <ScrollCue show={p < 0.012} label="Scroll to send the message" className="mt-9 !flex-row !items-center !justify-start text-white" />}
                     </div>
                 </div>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[50000] h-36 bg-gradient-to-t from-ink-900 via-ink-900/80 to-transparent" aria-hidden="true" />
-                <ScrollCue show={p < 0.015} label="Scroll to send the message" className="absolute inset-x-0 bottom-28 z-[50001] text-white" />
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-[49999] h-40 bg-gradient-to-b from-ink-900 to-transparent" aria-hidden="true" />
                 <div className="container-x absolute inset-x-0 bottom-7 z-[50001]">
                     <ProgressRail p={p} dark />
                 </div>
@@ -671,7 +676,7 @@ function PinnedFly() {
 
 export function FlyJourney() {
     return (
-        <section id="how-it-works" className="scroll-mt-24 border-y border-white/[0.06] bg-ink-900 text-white">
+        <section id="how-it-works" data-dark className="scroll-mt-24 border-y border-white/[0.06] bg-ink-900 text-white">
             <div className="container-x pb-8 pt-20 md:pt-28" data-reveal>
                 <h2 className="text-3xl font-semibold tracking-tight md:text-[2.75rem] md:leading-[1.1]">How it works</h2>
                 <p className="mt-5 max-w-2xl text-lg text-slate-300 md:text-xl">
@@ -689,7 +694,7 @@ export function FlyJourney() {
                     dark
                     picture={(i) => (
                         <div className="relative aspect-square overflow-hidden rounded-2xl border border-white/10 bg-ink-900 md:aspect-[4/3]">
-                            <FlyScene P={i === 4 ? 4.7 : i + 0.95} still />
+                            <FlyScene P={i === 5 ? 5.7 : i + 0.95} still />
                         </div>
                     )}
                 />
