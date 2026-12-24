@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
@@ -27,6 +27,11 @@ export function OnboardingModal({ isOpen, onClose }: OnboardingModalProps) {
     const [formData, setFormData] = useState(initialFormData);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    // On a short screen the form scrolls, so each step starts at its question
+    const panel = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        panel.current?.scrollTo(0, 0);
+    }, [step]);
 
     const handleClose = () => {
         onClose();
@@ -127,11 +132,12 @@ export function OnboardingModal({ isOpen, onClose }: OnboardingModalProps) {
                     >
                         {/* Modal Container */}
                         <motion.div
+                            ref={panel}
                             initial={{ scale: 0.95, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.95, opacity: 0 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="bg-white dark:bg-[#1a1b23] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto relative mx-2 sm:mx-4"
+                            className="bg-white dark:bg-[#1a1b23] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] supports-[height:1dvh]:max-h-[90dvh] overflow-y-auto relative mx-2 sm:mx-4"
                         >
                             {/* Header */}
                             <div className="px-4 sm:px-8 py-4 sm:py-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-white dark:bg-[#1a1b23]">

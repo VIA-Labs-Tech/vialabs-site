@@ -20,6 +20,18 @@ interface PageMeta {
     image?: string
 }
 
+// A phone has no room for four columns, so there each row of a wide table turns into a short list (see .post-table-list).
+// For that, every cell carries the name of its column.
+function postTable(table: string) {
+    const names = [...table.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim())
+    if (names.length < 4) return `<div class="post-table">${table}</div>`
+    const rows = table.replace(/<tr>[\s\S]*?<\/tr>/g, (row) => {
+        let column = 0
+        return row.replace(/<td/g, () => `<td data-label="${names[column++]}"`)
+    })
+    return `<div class="post-table post-table-list">${rows}</div>`
+}
+
 // Turns a blog post (src/blog/*.md) into its details and its HTML. The lines between the --- marks hold the details.
 function blogPosts(): Plugin {
     return {
@@ -42,8 +54,7 @@ function blogPosts(): Plugin {
             const html = (await marked.parse(parts[2], { async: true, walkTokens }))
                 .replace(/<a href="http/g, '<a target="_blank" rel="noopener noreferrer" href="http')
                 .replace(/<img /g, '<img loading="lazy" ')
-                .replace(/<table>/g, '<div class="post-table"><table>')
-                .replace(/<\/table>/g, '</table></div>')
+                .replace(/<table>[\s\S]*?<\/table>/g, postTable)
             return { code: `export default ${JSON.stringify({ ...post, html })}`, map: null }
         },
     }

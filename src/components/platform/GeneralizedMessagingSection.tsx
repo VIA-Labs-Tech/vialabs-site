@@ -24,7 +24,7 @@ const BEATS = [1100, 1250, 2300]; // it sits in the first contract, crosses, the
 
 function Contract({ chain, name, full, load, side }: { chain: string; name: string; full: boolean; load: number; side: 'from' | 'to' }) {
     return (
-        <div className={`absolute rounded-[18px] ${face}`} style={{ width: u(208), height: u(168), top: u(71), [side === 'from' ? 'left' : 'right']: u(26), zIndex: 2, padding: u(16) } as CSSProperties}>
+        <div className={`absolute rounded-[18px] ${face}`} style={{ width: 'calc(var(--u) * var(--card))', height: u(168), top: `calc(50% - ${u(84)})`, [side === 'from' ? 'left' : 'right']: 'calc(var(--u) * var(--edge))', zIndex: 2, padding: u(16) } as CSSProperties}>
             <p className="flex items-center font-medium text-slate-500 dark:text-slate-400" style={{ gap: u(8), fontSize: u(13) }}><ChainMark chain={chain} style={{ width: u(20), height: u(20) }} /> {name}</p>
             <p className="font-semibold text-slate-900 dark:text-white" style={{ fontSize: u(15.5), marginTop: u(4) }}>Your contract</p>
             <div className="absolute border-t border-slate-200 dark:border-white/10" style={{ left: u(16), right: u(16), top: u(70) }} />
@@ -80,12 +80,13 @@ export default function Payloads() {
                     ))}
                 </div>
                 <div className={`card relative flex items-center overflow-hidden ${dots}`}>
-                    <div className="relative w-full" style={{ aspectRatio: '640 / 310', containerType: 'inline-size' } as CSSProperties} aria-hidden="true">
-                        <div className="absolute inset-0" style={{ '--u': 'calc(100cqw / 640)' } as CSSProperties}>
+                    {/* A phone gets narrower contracts on a smaller stage, so everything in them is larger */}
+                    <div className="relative aspect-[460/240] w-full sm:aspect-[640/310]" style={{ containerType: 'inline-size' } as CSSProperties} aria-hidden="true">
+                        <div className="absolute inset-0 [--card:168] [--edge:10] [--u:calc(100cqw/460)] sm:[--card:208] sm:[--edge:26] sm:[--u:calc(100cqw/640)]">
                             <svg viewBox="0 0 640 310" className="absolute inset-0 h-full w-full" fill="none" strokeWidth={2}><path d="M 220 155 H 420" className="stroke-cyan-600/40 dark:stroke-via-teal/35" /></svg>
                             <Contract side="from" chain="43114" name="Avalanche" load={load} full={beat === 0} />
                             <Contract side="to" chain="cardano" name="Cardano" load={load} full={beat === 2} />
-                            <div key={load} className="absolute left-0" style={{ top: u(155), zIndex: 1, transform: `translateX(${u(beat === 0 ? 190 : 450)})`, opacity: beat === 1 ? 1 : 0, transition: beat === 1 ? `transform ${BEATS[1]}ms cubic-bezier(0.45,0,0.3,1), opacity 160ms` : 'opacity 160ms' }}>
+                            <div key={load} className="absolute left-0" style={{ top: '50%', zIndex: 1, transform: `translateX(${beat === 0 ? 29.6875 : 70.3125}cqw)`, opacity: beat === 1 ? 1 : 0, transition: beat === 1 ? `transform ${BEATS[1]}ms cubic-bezier(0.45,0,0.3,1), opacity 160ms` : 'opacity 160ms' }}>
                                 <div className="-translate-x-1/2 -translate-y-1/2"><Pill>{LOADS[load].pill}</Pill></div>
                             </div>
                         </div>

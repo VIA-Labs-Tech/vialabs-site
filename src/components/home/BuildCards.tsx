@@ -15,7 +15,7 @@ function Coin() {
 }
 function Supply({ x }: { x: number }) {
     return (
-        <p className={`absolute flex -translate-x-1/2 items-center rounded-full text-slate-500 dark:text-slate-400 ${face}`} style={{ left: u(x), top: u(9), height: u(28), padding: `0 ${u(14)}`, gap: u(6), fontSize: u(12.5), zIndex: 3 }}>
+        <p className={`absolute flex -translate-x-1/2 items-center whitespace-nowrap rounded-full text-slate-500 dark:text-slate-400 ${face}`} style={{ left: u(x), top: u(9), height: u(28), padding: `0 ${u(14)}`, gap: u(6), fontSize: u(12.5), zIndex: 3 }}>
             Total supply <span className="font-semibold tabular-nums text-slate-900 dark:text-white">1,000,000</span>
         </p>
     );

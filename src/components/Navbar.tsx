@@ -204,7 +204,7 @@ export function Navbar() {
 
             {/* Mobile menu */}
             {isOpen && (
-                <div id="mobile-menu" className="lg:hidden border-t hairline bg-paper dark:bg-ink max-h-[calc(100vh-4rem)] overflow-y-auto">
+                <div id="mobile-menu" className="lg:hidden border-t hairline bg-paper dark:bg-ink max-h-[calc(100vh-4rem)] supports-[height:1dvh]:max-h-[calc(100dvh-4rem)] overflow-y-auto">
                     <div className="container-x py-6 space-y-6">
                         {groups.map((group) => (
                             <div key={group.label}>

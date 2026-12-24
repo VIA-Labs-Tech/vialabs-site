@@ -169,10 +169,14 @@ function flyCam(P: number, pos: V3): Cam {
 }
 // A still frames its stop in the middle, close enough to fill the box. The signers' labels stand right
 // of the rings, so that still centers the rings and labels together.
+// In a small still (a phone, or a tablet's two columns) the camera steps closer, so its words can be read.
+const isSmall = (W: number) => W < 480;
 function stillCam(step: number, W: number, H: number): Cam {
     const f = [F1, F2, F3, F4, F4, F4][step];
     const lens = H * 1.05;
-    return stopCam(f, step === 2 ? -80 : 0, Math.max((640 * lens) / (0.94 * W), (600 * lens) / (0.92 * H)));
+    const near = isSmall(W) && step !== 2; // the signers and their labels need the full width
+    const [wide, tall, lift] = near ? [548, 500, step === 1 ? 0 : 44] : [640, 600, 0];
+    return stopCam(add(f, [0, lift, 0]), step === 2 ? -80 : 0, Math.max((wide * lens) / (0.94 * W), (tall * lens) / (0.92 * H)));
 }
 
 function projector(cam: Cam, W: number, H: number) {
@@ -217,7 +221,7 @@ function WorldCard({ title, caption, lit, done, children }: { title: string; cap
                 <p className="whitespace-nowrap text-[18px] font-semibold text-white">{title}</p>
                 {children}
             </div>
-            <p className="mt-1 whitespace-nowrap text-[14px] text-slate-400">{caption}</p>
+            <p className="fly-note mt-1 whitespace-nowrap text-[14px] text-slate-400">{caption}</p>
         </div>
     );
 }
@@ -301,10 +305,10 @@ function Packet({ w }: { w: World }) {
     return (
         <div className="w-[256px] rounded-2xl border-[1.5px] border-via-teal/80 bg-[#0b0f16] px-5 py-4 shadow-[0_0_44px_-16px_rgba(0,229,229,0.5),0_24px_48px_-24px_rgba(0,0,0,0.9)]">
             <p className="text-[20px] font-semibold leading-tight text-white">100 tokens</p>
-            <p className="mt-1 text-[14px] text-slate-400">
+            <p className="fly-note mt-1 text-[14px] text-slate-400">
                 {FROM.name} to {TO.name}
             </p>
-            <div className="mt-3 flex items-center gap-4 border-t border-white/10 pt-3">
+            <div className="fly-signed mt-3 flex items-center gap-4 border-t border-white/10 pt-3">
                 {LAYERS.map((label, k) => {
                     const v = w.signed[k];
                     const ok = w.checked[k];
@@ -502,8 +506,8 @@ function drawDust(ctx: CanvasRenderingContext2D, W: number, H: number, cam: Cam,
             ctx.fillRect(v.x - r, v.y - r, 2 * r, 2 * r);
         }
     }
-    // A burst as the tokens reach your contract on Cardano
-    if (w.burst > 0 && w.burst < 1) {
+    // A burst as the tokens reach your contract on Cardano. A small still has no room for it.
+    if (w.burst > 0 && w.burst < 1 && !(still && isSmall(W))) {
         const c = pr(add(S4, [135, 160, 0]));
         if (c.d > 60) {
             const e = ease(w.burst);
@@ -577,7 +581,7 @@ function FlyScene({ P, still }: { P: number; still?: boolean }) {
     const s4 = step >= 4 || (step === 3 && w.u[3] > 0.8);
 
     return (
-        <div ref={box} className="fly-sky absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div ref={box} className={`fly-sky absolute inset-0 overflow-hidden ${still && isSmall(W) ? 'fly-small' : ''}`} aria-hidden="true">
             {/* Stars drift slower than the world, so the sky feels far away */}
             <div className="fly-stars absolute inset-0" style={{ backgroundPosition: `${(-cam.x * 0.04).toFixed(1)}px ${(cam.y * 0.03).toFixed(1)}px` }} />
             <canvas ref={floor} className="absolute inset-0 h-full w-full" />
@@ -693,7 +697,7 @@ export function FlyJourney() {
                 <StackedSteps
                     dark
                     picture={(i) => (
-                        <div className="relative aspect-square overflow-hidden rounded-2xl border border-white/10 bg-ink-900 md:aspect-[4/3]">
+                        <div className="relative aspect-square overflow-hidden rounded-2xl border border-white/10 bg-ink-900 lg:aspect-[4/3]">
                             <FlyScene P={i === 5 ? 5.7 : i + 0.95} still />
                         </div>
                     )}

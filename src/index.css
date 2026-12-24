@@ -100,9 +100,20 @@
 .post pre { @apply overflow-x-auto rounded-2xl bg-ink-900 p-5 text-sm text-slate-100 dark:border dark:border-white/10; }
 .post pre code { @apply bg-transparent p-0 text-inherit; }
 .post-table { @apply my-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-ink-800; }
-.post-table table { @apply w-full min-w-[40rem] text-left text-base; }
+.post-table table { @apply w-full text-left text-base; }
 .post-table th { @apply border-b border-slate-200 px-5 py-4 font-semibold text-slate-900 dark:border-white/10 dark:text-white; }
 .post-table td { @apply border-t border-slate-200 px-5 py-4 align-top dark:border-white/10; }
+@media (max-width: 639px) {
+  .post-table table { @apply text-[15px] leading-normal; }
+  .post-table th, .post-table td { @apply px-2.5 py-3; }
+  /* Four columns or more: each row is a short list, with the column names beside the values */
+  .post-table-list thead, .post-table-list td:empty, .post-table-list td:first-child::before { @apply hidden; }
+  .post-table-list table, .post-table-list tbody, .post-table-list tr { @apply block; }
+  .post-table-list tr { @apply space-y-2 border-t border-slate-200 p-4 first:border-t-0 dark:border-white/10; }
+  .post-table-list td { @apply flow-root border-0 py-0 pl-[8.5rem] pr-0; }
+  .post-table-list td:first-child { @apply pl-0 font-semibold text-slate-900 dark:text-white; }
+  .post-table-list td::before { content: attr(data-label); @apply float-left -ml-[8.5rem] w-32 text-slate-500 dark:text-slate-400; }
+}
 
 /* Scroll reveal (see useReveal): only elements still below the fold are hidden */
 .reveal-pending {
@@ -296,6 +307,10 @@ details.faq[open] .faq-answer {
 .fly-sky {
   background: linear-gradient(180deg, #06080c 0%, #0b0d12 55%);
 }
+/* Small stills shrink the whole scene, so their small print starts out larger */
+.fly-small .fly-note { font-size: 17px; }
+.fly-small .fly-signed { gap: 12px; }
+.fly-small .fly-signed > span { font-size: 14px; }
 .fly-stars {
   background-image:
     radial-gradient(1px 1px at 20px 30px, rgba(207, 239, 255, 0.55), transparent),
